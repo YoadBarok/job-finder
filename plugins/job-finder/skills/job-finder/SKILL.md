@@ -48,8 +48,12 @@ Cheapest and safest sources first. Details, eligibility groups and scoring: `ref
    Himalayas, Remotive): `python3 SCRIPTS/poll_boards.py --data <DATA> --discover` (free, live, dated postings). `--discover` grows
    the list on every run: it checks the job boards of companies that showed up in the feeds and adds the ones with
    matching roles to companies.json. It also reports quiet boards (nothing matching in 60 days); offer to disable them. If the shell
-   has no internet, fetch the same public endpoints with your web-fetch tool, a few at a time
-   (`references/sourcing.md`). Boards it can't poll are listed at the end: read those career pages with web fetch.
+   has no internet (the doctor says so), use the **browser fallback**: `python3 SCRIPTS/browser_fetch.py --data <DATA>`
+   prints a script; run it (prefixed with `await `) with the browser tool's JavaScript action on a job-board API
+   page (e.g. https://boards-api.greenhouse.io/v1/boards/gitlab/jobs). Then run `JSON.stringify(window.__jf.jobs)`:
+   the result is too big for chat, so the tool saves it to a file; pass that file as is to
+   `poll_boards.py --data <DATA> --import <file> --no-feeds` (it reads the saved-result format and skips the boards). Same checks and scores as a
+   normal run. No browser either: web-fetch the endpoints a few at a time (`references/sourcing.md`). Boards it can't poll are listed at the end: read those career pages with web fetch.
    Jobs from a feed carry `source` and `source_url`: always name the feed and give its link when you show the job
    and in its notes (the feeds ask for that credit). Workable jobs have no description in the feed: open the
    posting before scoring.
@@ -95,6 +99,13 @@ Then `python3 SCRIPTS/apply_kit.py "<folder>" --data <DATA> --job-url <posting U
 It creates **Apply.webloc** (Mac: double-click opens the application form), **Apply.url** (Windows) and
 **APPLY.md** (three steps, copy-paste form answers, cover note). Put deadlines, referrals, required
 attachments and per-company application limits in `--extra`.
+
+**Form questions** (text boxes, multiple choice, salary, "why us"): first read `<DATA>/answers.md`, the person's
+answer bank, and reuse or adapt what fits. Draft new answers only from Confirmed facts, mark anything unconfirmed in
+[brackets], and ask. Run every drafted answer and cover note through `python3 SCRIPTS/check_text.py --data <DATA> <file>`
+(confidential terms) before showing it; CVs get the same check from check_cv.py. When they say it's submitted, save the final wording to answers.md (ask what they changed),
+under the matching heading with "Used: <company> (<date>)". Missing file: copy `templates/answers.md` (configure.py
+does this for new folders). A new fact they give while answering goes into criteria.md Confirmed facts too.
 
 Track it with `python3 SCRIPTS/track.py add --data <DATA> --company ... --role ... --link <URL> --score N
 --source "<source>" --status cv-ready` (a feed job: `--source "feed (jobicy)"`). When they apply: `track.py set --link <URL> --status applied

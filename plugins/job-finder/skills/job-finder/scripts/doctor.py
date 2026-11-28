@@ -114,8 +114,9 @@ def main():
     except Exception:
         net = False
     check("RECOMMENDED", "Network: public job boards reachable", net,
-          "The poller needs HTTPS to boards-api.greenhouse.io, api.ashbyhq.com, api.lever.co. Without it, "
-          "Claude falls back to web fetch (slower)")
+          "CLAUDE: this shell can't reach the job boards (common in cloud sandboxes). Use the browser fallback: "
+          "`browser_fetch.py --data <DATA>` writes a script to run in Claude's browser, then "
+          "`poll_boards.py --import <saved pages> --no-feeds` (see references/sourcing.md)")
 
     # ---- optional integrations (Claude-side; the shell can only hint) ----
     apify_hint = bool(os.environ.get("APIFY_TOKEN")) or any(

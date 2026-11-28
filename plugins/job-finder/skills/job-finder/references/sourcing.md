@@ -17,6 +17,19 @@ JavaScript and come back empty from a plain fetch; use the JSON feed or ask the 
 
 Without a working shell, fetch the feeds with web fetch, a few companies at a time, and apply the same filters.
 
+## When the shell has no internet: browser fallback
+Some sandboxes block the shell from the web, while Claude's browser (built-in, or Claude in Chrome) can still read
+the public board APIs, which allow cross-site reads. `browser_fetch.py` turns companies.json, the feeds and the
+title/age filters into one script. In the browser it fetches six boards at a time with a short pause, keeps
+fresh, title-matching jobs, and condenses each description to the sentences that matter (location and hiring rules,
+pay, languages, the person's keywords), so results fit in a few pages of 30. poll_boards.py `--import` then applies
+the full pipeline (eligibility, workplace, de-duplication against seen.json and the tracker, scoring) with the same
+job keys as a normal run. Getting the results out: `JSON.stringify(window.__jf.jobs)` returns them all; a
+large result is saved to a file by the tool, and `--import` reads that file directly (pages via
+`window.__jf.page(n)` are the fallback when it isn't). First live run (2026-11-28): 205 boards and 4 feeds, 11,373
+jobs read in about a minute, 400 kept by title and date, 69 candidates after the full pipeline. Himalayas is skipped here (it blocks browser reads). Workable jobs still need the posting
+opened before scoring (no description in the feed).
+
 ## Free job feeds (aggregators)
 poll_boards.py also reads these once per run (search.json `"feeds"`: default all; `[]` turns them off;
 `"feedQueries"`: search words, default from the person's title patterns). Each has its own terms, which the

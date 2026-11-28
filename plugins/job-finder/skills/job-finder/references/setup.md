@@ -36,7 +36,10 @@ show file names. Never write "TBD" and move on: the readiness check treats it as
 7. **Confidential names:** internal names from their employers (project codenames, internal tools, ticket
    prefixes) that must never appear → `forbidden_terms.txt`. Fine if there are none.
 8. **Form answers** → `apply_profile.json`: email, phone, LinkedIn, portfolio/GitHub/website, work
-   authorization answers, notice period.
+   authorization answers, notice period. Also start `answers.md` (the answer bank, from `templates/answers.md`)
+   with what you just learned: work authorization, location and employment type, availability, how they want to
+   answer salary questions. Ask "built or designed?" about their two or three strongest claims now, before the
+   first CV, and record the answers in Confirmed facts.
 9. **Paid job sources:** off unless they want them. Offer one in plain words: *"LinkedIn has the most jobs, but I
    can't search it with your account (LinkedIn forbids it, and it could get your account restricted). For a few
    cents, an Apify tool can read LinkedIn's public job search without your login: about USD 0.15-0.30 per search

@@ -33,6 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from geo import country_of  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent  # skill folder
+SLUG_OK = re.compile(r"[A-Za-z0-9._-]{1,80}\Z")
 UA = "job-finder/1.0 (personal job search; polite polling)"
 
 ENDPOINTS = {
@@ -46,6 +47,18 @@ ENDPOINTS = {
 NOT_POLLABLE = ("smartrecruiters", "teamtailor")  # robots.txt / no public feed: checked by hand
 
 # ---------- helpers ----------
+
+_BOILER = re.compile(r"(equal (?:employment )?opportunit|regardless of|without regard to|gender identity|sexual orientation|"
+                     r"protected (?:veteran|characteristic)|reasonable accommodation|e-?verify participat|"
+                     r"privacy (?:policy|notice)|background check|affirmative action|pay transparency)", re.I)
+
+
+def drop_boilerplate(text: str) -> str:
+    """Remove equal-opportunity / legal boilerplate sentences so their words ('identity', 'global', 'policy')
+    don't count as skills or as 'open to everyone'. E-Verify sentences are kept by classify via the raw text."""
+    parts = re.split(r"(?<=[.!?])\s+", text or "")
+    return " ".join(p for p in parts if not _BOILER.search(p))
+
 
 def strip_html(s: str | None) -> str:
     s = html.unescape(s or "")
@@ -268,10 +281,14 @@ def norm_feed(feed, data, now=None):
 
 
 def load_import(path) -> list:
-    """Jobs saved from an Apify dataset: a JSON list, {"items": [...]}, or the connector's [{type, text}] wrapper."""
+    """Jobs saved by browser_fetch.py or an Apify run: a JSON list, {"items": [...]}, or a tool result saved to a file."""
     data = json.loads(Path(path).read_text())
     if isinstance(data, list) and data and isinstance(data[0], dict) and "text" in data[0] and "type" in data[0]:
-        data = json.loads(data[0]["text"])
+        # a tool result saved to a file: [{type, text}], where text is JSON (maybe JSON inside a JSON string,
+        # as a browser tool returns it), possibly followed by a note such as "(captured at origin ...)"
+        data, _ = json.JSONDecoder().raw_decode(data[0]["text"].lstrip())
+        if isinstance(data, str):
+            data = json.loads(data)
     if isinstance(data, dict):
         data = data.get("items", [])
     return data if isinstance(data, list) else []
@@ -360,6 +377,16 @@ def work_mode(job) -> str:
         return "remote" if job.get("remote_flag") else "onsite"
     if w == "remote" or job.get("remote_flag") or re.search(r"\b(remote|anywhere|distributed|home[- ]based|work from home)\b", loc):
         return "remote"
+    # No workplace field and the location is just a place: if the description never mentions remote work either,
+    # it's an office job (e.g. Greenhouse "San Francisco, CA"). Without any text, stay unknown.
+    text = str(job.get("text") or "").lower()
+    if loc.strip() and len(text) > 200:
+        remote_txt = re.search(r"\b(remote|remotely|anywhere|distributed|home[- ]based|work from home|wfh)\b", text)
+        hybrid_txt = re.search(r"\bhybrid\b|\b\d (?:or more )?days? (?:a|per|each) week in (?:the |our )?office", text)
+        if hybrid_txt and not remote_txt:
+            return "hybrid"
+        if not remote_txt and not hybrid_txt:
+            return "onsite"
     return "unknown"
 
 
@@ -447,14 +474,15 @@ def classify(job, home: list[str], home_utc: float | None = None, authorized: li
         return ("B", [f"US-listed remote ({loc}), no hard limits found"]) if contractor_ok else ("X", [f"US-only ({loc})"])
     if "other" in kinds or "ca" in kinds:
         return "X", [f"limited to {loc}"]
-    open_text = [o for o in OPEN if re.search(o, text)]
+    clean = drop_boilerplate(job["text"]).lower()  # "global" in an equal-opportunity footer isn't "open to all"
+    open_text = [o for o in OPEN if re.search(o, clean)]
     if open_text:
         return "A", ["generic 'Remote'; description mentions " + open_text[0].replace("\\b", "")]
     return "B", [f"generic '{loc}' - check posting"]
 
 
 def score(job, s) -> tuple[int, list[str]]:
-    t, text = job["title"].lower(), job["text"].lower()
+    t, text = job["title"].lower(), drop_boilerplate(job["text"]).lower()
     pts, why = 0, []
     SENIORITY = re.compile(r"\b(senior|sr\.?|staff|principal|lead)\b", re.I)
     inc = [p for p in s.get("titleInclude", []) + s.get("titleRequireAny", []) if re.search(p, t, re.I)]
@@ -573,6 +601,8 @@ def main():
     ap.add_argument("--all", action="store_true", help="include jobs already seen")
     ap.add_argument("--delay", type=float, default=1.0, help="seconds between companies (be polite)")
     ap.add_argument("--no-feeds", action="store_true", help="skip the free aggregators this run")
+    ap.add_argument("--no-boards", action="store_true",
+                    help="don't read company boards (implied by --import: the browser already read them)")
     ap.add_argument("--import", dest="import_file",
                     help="also score jobs saved from a paid Apify LinkedIn run (see linkedin_apify.py)")
     ap.add_argument("--discover", action="store_true",
@@ -648,13 +678,13 @@ def main():
         # keep the full description: it is what Claude scores and tailors from (career pages often need JS)
         out.append(j)
 
-    for c in companies:
+    for c in ([] if (a.no_boards or a.import_file) else companies):
         if c.get("disabled"):
             continue
         name, ats, slug = c["name"], c["ats"], c["slug"]
         if ats in NOT_POLLABLE or (c.get("polled") is False and ats not in ENDPOINTS):
             not_polled.append(f"{name} ({ats})"); continue
-        if ats not in ENDPOINTS or not re.fullmatch(r"[A-Za-z0-9._-]{1,80}", str(slug)):
+        if ats not in ENDPOINTS or not SLUG_OK.match(str(slug)):
             errors.append(f"{name} ({ats}/{slug}): invalid board type or slug - skipped"); continue
         try:
             if a.fixtures:
@@ -712,9 +742,26 @@ def main():
     # ---- jobs saved from an approved, paid Apify LinkedIn run ----
     if a.import_file:
         n_before = len(out)
-        for j in norm_linkedin_apify(load_import(a.import_file)):
+        items = load_import(a.import_file)
+        prepared = [j for j in items if isinstance(j, dict) and "ats" in j and "title" in j and "jobTitle" not in j]
+        for j in prepared:  # from browser_fetch.py: already in poller format
+            j = {k: j.get(k) for k in ("company", "ats", "id", "title", "location", "posted", "url", "text", "salary",
+                                       "remote_flag", "workplace", "source", "source_url", "needs_description", "slug")}
+            j["company"], j["title"], j["text"] = j["company"] or "?", j["title"] or "", strip_html(j["text"] or "")
+            j["location"], j["url"] = j["location"] or "", j["url"] or ""
+            if not j.get("source"):
+                j.pop("source", None); j.pop("source_url", None)
+            if not j.get("needs_description"):
+                j.pop("needs_description", None)
+            slug = j.pop("slug", None)
+            consider(j, f"{j['ats']}:{slug}:{j['id']}" if slug else f"{j['ats']}:{j['id']}")
+        if prepared:
+            feed_notes.append(f"Browser fetch (imported): {len(out) - n_before} new")
+        n_before = len(out)
+        for j in norm_linkedin_apify([x for x in items if isinstance(x, dict) and "jobTitle" in x]):
             consider(j, f"linkedin:{j['id']}")
-        feed_notes.append(f"LinkedIn via Apify (imported): {len(out) - n_before} new")
+        if len(out) > n_before:
+            feed_notes.append(f"LinkedIn via Apify (imported): {len(out) - n_before} new")
 
     # ---- grow the list: boards of companies that showed up in the feeds ----
     discovered = []

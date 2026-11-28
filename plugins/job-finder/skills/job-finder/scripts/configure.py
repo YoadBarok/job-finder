@@ -17,6 +17,7 @@ TEMPLATES = {
     "forbidden_terms.txt": "templates/forbidden_terms.txt",
     "apply_profile.json": "templates/apply_profile.json",
     "base/cv.base.json": "templates/cv.json",
+    "answers.md": "templates/answers.md",
 }
 
 

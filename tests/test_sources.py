@@ -260,3 +260,103 @@ class Eligibility(unittest.TestCase):
              "eligibility": ["listed for Portugal only: usually means living there - check before applying"]}
         k = dict(j, eligibility=["location fits"])
         self.assertEqual(score(k, s)[0] - score(j, s)[0], 20)
+
+
+class BrowserFallback(unittest.TestCase):
+    """browser_fetch.py's JS runs in Node with a fake fetch; its pages go through poll_boards --import."""
+
+    def test_js_end_to_end(self):
+        import shutil
+        if not shutil.which("node"):
+            self.skipTest("node not installed")
+        sys.path.insert(0, str(SK / "scripts"))
+        from browser_fetch import build
+        s = {"homeCountry": ["Czechia", "Prague"], "authorized": ["EU"], "titleRequireAny": ["engineer"],
+             "titleExclude": ["manager"], "strongKeywords": ["agents"], "stackKeywords": ["TypeScript"],
+             "maxAgeDays": 14, "feeds": ["jobicy"]}
+        cos = [{"name": "Acme", "ats": "ashby", "slug": "acme"}, {"name": "Beta", "ats": "greenhouse", "slug": "beta"}]
+        js = build(s, cos, ["jobicy"], delay_ms=0)
+        payloads = {
+            "ashby/acme": {"jobs": [
+                {"id": "a1", "title": "Senior Engineer", "location": "Remote - Europe", "workplaceType": "Remote",
+                 "isRemote": True, "publishedAt": D(2).isoformat(), "jobUrl": "https://jobs.ashbyhq.com/acme/a1",
+                 "descriptionPlain": "Build agents in TypeScript. We hire anywhere in Europe. " + "x " * 2000},
+                {"id": "a2", "title": "Engineering Manager", "location": "Remote", "publishedAt": D(2).isoformat(),
+                 "jobUrl": "https://jobs.ashbyhq.com/acme/a2", "descriptionPlain": "manage"},
+                {"id": "a3", "title": "Senior Engineer", "location": "Remote", "publishedAt": D(40).isoformat(),
+                 "jobUrl": "https://jobs.ashbyhq.com/acme/a3", "descriptionPlain": "old"}]},
+            "greenhouse/beta": {"jobs": [
+                {"id": 7, "title": "Backend Engineer", "location": {"name": "Remote, US"}, "first_published": D(1).isoformat(),
+                 "absolute_url": "https://job-boards.greenhouse.io/beta/jobs/7",
+                 "content": "&lt;p&gt;You must reside in the United States. We are an equal opportunity employer regardless of gender identity.&lt;/p&gt;"}]},
+            "jobicy": {"jobs": [{"id": 9, "jobTitle": "Platform Engineer", "companyName": "Gamma", "jobGeo": "Europe",
+                                 "pubDate": D(1).isoformat(), "url": "https://jobicy.com/jobs/9", "jobDescription": "<p>Remote in Europe</p>"}]},
+        }
+        harness = """
+const P = %s;
+globalThis.window = {};
+globalThis.fetch = async (u) => {
+  const key = u.includes("ashbyhq") ? "ashby/acme" : u.includes("greenhouse") ? "greenhouse/beta" : u.includes("jobicy") ? "jobicy" : null;
+  if (!key) return {ok: false, status: 404};
+  return {ok: true, status: 200, json: async () => P[key], text: async () => JSON.stringify(P[key])};
+};
+const summary = await (%s);
+const pages = []; for (let i = 0; ; i++) { const p = window.__jf.page(i); if (!p.length) break; pages.push(...p); }
+console.log(JSON.stringify({summary, pages}));
+""" % (json.dumps(payloads), js.strip())
+        d = Path(tempfile.mkdtemp())
+        (d / "h.mjs").write_text(harness)
+        r = subprocess.run(["node", str(d / "h.mjs")], capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        res = json.loads(r.stdout)
+        self.assertEqual(res["summary"]["kept"], 3)                       # manager + 40-day-old dropped
+        titles = sorted(j["title"] for j in res["pages"])
+        self.assertEqual(titles, ["Backend Engineer", "Platform Engineer", "Senior Engineer"])
+        acme = [j for j in res["pages"] if j["id"] == "a1"][0]
+        self.assertLessEqual(len(acme["text"]), 900)                      # condensed
+        self.assertIn("anywhere in Europe", acme["text"])
+
+        # ...then the same Python pipeline
+        (d / "search.json").write_text(json.dumps(s))
+        (d / "companies.json").write_text(json.dumps([{"name": "x", "ats": "ashby", "slug": "x", "disabled": True}]))
+        (d / "pages.json").write_text(json.dumps(res["pages"]))
+        r = subprocess.run([sys.executable, str(SK / "scripts/poll_boards.py"), "--data", str(d), "--import",
+                            str(d / "pages.json"), "--no-feeds", "--no-save"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = json.loads(next((d / "candidates").glob("*.json")).read_text())
+        got = {j["title"]: j for j in out}
+        self.assertIn("Senior Engineer", got)
+        self.assertEqual(got["Senior Engineer"]["key"], "ashby:acme:a1")    # same key as a normal poll
+        self.assertIn("Platform Engineer", got)
+        self.assertEqual(got["Platform Engineer"]["source"], "Jobicy (jobicy.com)")
+        self.assertNotIn("Backend Engineer", got)                         # must reside in the US -> dropped
+        self.assertIn("Browser fetch (imported)", r.stdout)
+
+
+class Boilerplate(unittest.TestCase):
+    def test_eeo_words_dont_score(self):
+        from poll_boards import score, drop_boilerplate
+        s = {"strongKeywords": ["identity"]}
+        j = {"title": "Engineer", "text": "Build APIs. We are an equal opportunity employer regardless of gender identity.",
+             "age_days": 20, "salary": None}
+        self.assertEqual(score(j, s)[0], score(dict(j, text="Build APIs."), s)[0])
+        self.assertNotIn("gender", drop_boilerplate(j["text"]))
+
+
+class CheckText(unittest.TestCase):
+    def test_flags_whole_words_only(self):
+        sys.path.insert(0, str(SK / "scripts"))
+        from check_text import find
+        words = ["Architecture Guild", "UES", "PER-"]
+        hits = find("Presented at the architecture guild.\nFewer issues here.\nper-credential access", words)
+        self.assertEqual([h[0] for h in hits], ["Architecture Guild"])  # 'issues' isn't 'UES'; 'per-credential' isn't 'PER-'?
+
+
+class WorkModeFromText(unittest.TestCase):
+    def test_city_only_listing(self):
+        from poll_boards import work_mode
+        pad = " We build developer tools for teams around the world and care about quality." * 4
+        self.assertEqual(work_mode({"location": "San Francisco, CA", "text": "Join our SF office." + pad}), "onsite")
+        self.assertEqual(work_mode({"location": "San Francisco, CA", "text": "Hybrid, 3 days a week in office." + pad}), "hybrid")
+        self.assertEqual(work_mode({"location": "Berlin", "text": "Fully remote within Europe." + pad}), "unknown")
+        self.assertEqual(work_mode({"location": "Berlin", "text": "short"}), "unknown")  # too little text to judge
