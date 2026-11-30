@@ -22,6 +22,10 @@ Your CV, preferences, form answers and job folders stay in your folder. This rep
 no personal data, and tests check for email addresses and phone numbers. Claude processes what you share with it
 like any other conversation with Claude.
 
+**Optional Google Sheets and Drive mode:** if you turn it on, your tracker rows (company, role, link, status,
+notes) and the CV PDFs it makes are also saved in your own Google Drive, private to you. Your preferences, answer
+bank, confidential-terms list and base CV files stay local. It never shares, moves or deletes your Drive files.
+
 ## Files it writes
 CVs (`.docx`, `.pdf`), notes, apply kits (`Apply.webloc` / `Apply.url` shortcuts that only open `https://`
 application pages) and a `tracker.csv` (spreadsheet formulas are neutralised). Files are created readable only

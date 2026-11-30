@@ -124,6 +124,10 @@ def main():
     check("OPTIONAL", "Apify (paid Actors for extra job sources)", apify_hint,
           "In Claude Code: /plugin install apify, then /mcp, then plugin:apify:apify, then Enable and Authenticate. "
           "See docs/PREREQUISITES.md. Only worth it once the free poller isn't enough")
+    gj = (data / "google.json") if data else None
+    check("OPTIONAL", "Google Sheets and Drive mode", bool(gj and gj.exists()),
+          "Optional: track and apply from your phone. CLAUDE: needs the Google Sheets and Drive connectors; "
+          "see references/google.md", detail="on: sync the sheet first (references/google.md)")
     check("OPTIONAL", "LinkedIn", True, detail="Nothing to install. LinkedIn forbids automated access; paste job links "
           "or descriptions instead. Browser automation of your account stays off unless you decide otherwise in criteria.md")
 

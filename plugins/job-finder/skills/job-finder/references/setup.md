@@ -13,11 +13,14 @@ show file names. Never write "TBD" and move on: the readiness check treats it as
   once. Claude app → they create a folder (e.g. "Job search" in Documents) and connect it with **Add folder**;
   copy the files from `templates/` into it (`templates/cv.json` → `base/cv.base.json`), then create an empty
   `jobs/` folder and a `tracker.csv` with the header `company,role,link,score,date_found,source,cost_usd,status,updated,note`.
+- **Where to manage it:** offer the Google Sheets and Drive mode (track and apply from the phone; see
+  google.md). Default is the local folder only. With Google, they can paste a Drive link to their CV in step 2.
 - Claude Code may also need: `npm install --prefix ~/.cache/job-finder docx`, LibreOffice and Poppler.
   Explain each in one line and ask before installing anything.
 
 ## Step 2: the interview → criteria.md, search.json, apply_profile.json
-1. **Their CV first.** Ask them to attach or drop their latest CV (PDF or Word). Read it; it answers many later questions.
+1. **Their CV first.** Ask them to attach or drop their latest CV (PDF or Word), or paste a Google Drive link to it
+   (Google mode; read it with the Drive connector, see google.md). Read it; it answers many later questions.
 2. **Who and where:** name, city/country, time zone (UTC offset), citizenships and residence or work permits.
    From that, write `authorized` in search.json: the countries/regions where they can be employed directly
    (EU citizens → "EU"; US citizens or green-card holders → "United States", and so on). Ask whether they'd

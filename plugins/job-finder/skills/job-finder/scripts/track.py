@@ -31,7 +31,8 @@ def today():
 def load(p: Path):
     if not p.exists():
         return []
-    rows = list(csv.DictReader(open(p, newline="", encoding="utf-8")))
+    with open(p, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
     for r in rows:  # migrate free-text statuses like "applied 2026-11-24 (follow up ...)"
         st = (r.get("status") or "").strip()
         m = re.match(r"^([a-z-]+)\b\s*(.*)$", st)

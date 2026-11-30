@@ -23,7 +23,8 @@ reference guides in `references/`. Read a reference file only when you reach tha
 ## 0. Every session: where are we?
 
 1. **Find the data folder.** It's private, on the person's computer, outside this skill. It holds
-   `criteria.md`, `search.json`, `base/cv.base.json`, `apply_profile.json`, `jobs/` and `tracker.csv`.
+   `criteria.md`, `search.json`, `base/cv.base.json`, `apply_profile.json`, `jobs/` and `tracker.csv`. If `google.json` is
+   there, sync the Google Sheet first (references/google.md): the person may have changed statuses on their phone.
    - Claude Code or a local shell: run `python3 SCRIPTS/doctor.py --json`. It finds or reports the folder and
      says what's missing; every fix starts with `CLAUDE:` (you do it, asking first) or `USER` (give them the step).
    - Claude app (chat or Cowork): use the folder the person connected. If none is connected, ask them to create
@@ -110,6 +111,9 @@ does this for new folders). A new fact they give while answering goes into crite
 Track it with `python3 SCRIPTS/track.py add --data <DATA> --company ... --role ... --link <URL> --score N
 --source "<source>" --status cv-ready` (a feed job: `--source "feed (jobicy)"`). When they apply: `track.py set --link <URL> --status applied
 --note "follow up <date + 14 days>"`. Never edit tracker.csv by hand.
+
+**Google Sheets mode** (`<DATA>/google.json` exists): after any tracker change, sync with the sheet, and
+upload each new CV PDF to Drive. Steps and rules: references/google.md.
 
 If you can't run scripts (no code execution), do the same steps by hand: write the CV with your document
 tools using the same rules, write notes.md and APPLY.md, and add the tracker row.
