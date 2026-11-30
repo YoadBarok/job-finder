@@ -94,6 +94,11 @@ and `python3 SCRIPTS/check_cv.py "<folder>/<Name> CV.pdf" --data <DATA> --keywor
 print OK. Look at the rendered page. If you can, have a fresh reviewer (a separate agent without the drafting
 context) compare cv.json with the base and list any unsupported claim.
 
+**Then the expert review (required):** follow `references/cv-review.md`: `python3 SCRIPTS/review_cv.py cv.json
+--pdf "<Name> CV.pdf" --jd posting.txt`, the rendered page, the checklist. Fix what needs no new facts and rebuild;
+ask for missing facts. Only a CV with verdict `ready` (or one the person accepts as is) is tracked as cv-ready,
+uploaded or put in an apply kit. Record the review in notes.md.
+
 ## 3. Notes and apply kit
 
 `notes.md` in the job folder: the job link first (and "Found via <feed>: <source_url>" for feed jobs), then score and group with the reasons, a table of

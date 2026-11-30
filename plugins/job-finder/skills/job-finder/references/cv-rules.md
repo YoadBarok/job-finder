@@ -19,3 +19,4 @@
   quality outcomes and automation, product people show decisions and results.
 - **Checks:** check_cv.py must print OK (1 page, no links, no forbidden terms, not template, ATS text order).
   Look at the rendered page. Keyword gaps it lists are gaps, not instructions to add words.
+- **Expert review:** every CV passes cv-review.md (review_cv.py plus the checklist) before it's saved as ready.

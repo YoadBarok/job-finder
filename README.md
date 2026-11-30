@@ -39,6 +39,7 @@ Or clone this repo and run `claude` in it: the skills load from `.claude/skills`
 
 | Will | Won't |
 |---|---|
+| Review every CV like a senior recruiter and ATS expert before it's saved | Save a CV that hasn't passed that review, unless you say so |
 | Rephrase and reorder your real experience for each job | Invent skills, titles, dates, numbers or degrees |
 | List anything it isn't sure is true and ask you once | Apply, submit forms, or message anyone |
 | Check where you're allowed to work before suggesting a job | Automate your LinkedIn account |

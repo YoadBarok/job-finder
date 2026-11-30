@@ -68,7 +68,9 @@ in it, check their job board (Greenhouse/Ashby/Lever/Workable/Recruitee/Personio
 ## Step 3: the base CV
 Rebuild their CV **word for word** as `base/cv.base.json` (see templates/cv.json; extra sections such as
 education, projects, languages, certifications or portfolio go in `sections`). Fix only what they ask. Build
-it with build_cv.js and to_pdf.py, **show it to them, and get explicit approval**. Save their original PDF as
+it with build_cv.js and to_pdf.py. Then **review it** (cv-review.md): run review_cv.py, look at the page, go
+through the checklist, and show them a short list of suggested improvements with the reason for each, plus any
+questions for missing numbers. Apply only what they approve (it's their CV), rebuild, and **get explicit approval**. Save their original PDF as
 `base/base.pdf`. Record in criteria.md: "Base CV approved on <date>".
 
 ## Step 4: done
