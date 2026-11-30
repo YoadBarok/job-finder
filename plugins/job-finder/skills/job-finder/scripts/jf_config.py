@@ -38,9 +38,10 @@ def configured() -> bool:
 
 
 MARKER = "# Job search criteria"
-SEARCH_ROOTS = ["~/job-finder-data", "~/Documents", "~/Library/Mobile Documents/com~apple~CloudDocs",
-                "~/Dropbox", "~/OneDrive", "~/Google Drive", "~/Desktop", "~/Projects", "~"]
-SKIP = {"node_modules", ".git", "Library", ".Trash", "Applications", "Pictures", "Movies", "Music", ".cache", ".npm", ".nvm"}
+SEARCH_ROOTS = ["~/job-finder-data", "~/Documents", "~/OneDrive/Documents", "~/Library/Mobile Documents/com~apple~CloudDocs",
+                "~/iCloudDrive", "~/Dropbox", "~/OneDrive", "~/Google Drive", "~/My Drive", "~/Desktop", "~/OneDrive/Desktop",
+                "~/Projects", "~"]
+SKIP = {"AppData", "node_modules", ".git", "Library", ".Trash", "Applications", "Pictures", "Movies", "Music", ".cache", ".npm", ".nvm"}
 
 
 def find_data_folders(roots=None, max_depth: int = 4, limit: int = 10) -> list[str]:
@@ -67,3 +68,21 @@ def find_data_folders(roots=None, max_depth: int = 4, limit: int = 10) -> list[s
             if len(found) >= limit:
                 return found
     return found
+
+
+def soffice_path():
+    """LibreOffice's command on macOS, Windows or Linux (it is often not on PATH on Mac and Windows)."""
+    import shutil
+    found = shutil.which("soffice") or shutil.which("soffice.exe")
+    if found:
+        return found
+    for c in ["/Applications/LibreOffice.app/Contents/MacOS/soffice",
+              os.path.expandvars(r"%ProgramFiles%\LibreOffice\program\soffice.exe"),
+              os.path.expandvars(r"%ProgramFiles(x86)%\LibreOffice\program\soffice.exe"),
+              r"C:\Program Files\LibreOffice\program\soffice.exe"]:
+        if Path(c).exists():
+            return c
+    return None
+
+
+PY = "python" if os.name == "nt" else "python3"  # on Windows, python3 often opens the Microsoft Store instead

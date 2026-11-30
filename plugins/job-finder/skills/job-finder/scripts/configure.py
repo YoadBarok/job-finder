@@ -66,7 +66,8 @@ def main():
         if str(data) not in dirs:
             dirs.append(str(data))
         allow = perms.setdefault("allow", [])
-        for rule in [f"Bash(python3 {ROOT}/scripts/*)", f"Bash(node {ROOT}/scripts/*)", "Bash(pdftotext *)", "Bash(pdftoppm *)"]:
+        for rule in [f"Bash(python3 {ROOT}/scripts/*)", f"Bash(python {ROOT}/scripts/*)", f"Bash(py {ROOT}/scripts/*)",
+                     f"Bash(node {ROOT}/scripts/*)", "Bash(pdftotext *)", "Bash(pdftoppm *)"]:
             if rule not in allow:
                 allow.append(rule)
         sp.parent.mkdir(parents=True, exist_ok=True)

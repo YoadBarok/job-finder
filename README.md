@@ -51,7 +51,8 @@ Always read your CV before you send it. You're responsible for what you submit.
 Your CV, preferences, form answers and job folders live **only** in the folder you choose on your computer.
 The plugin itself contains no personal data. Job searches read public job-board pages. During setup it looks for
 an existing Job Finder folder by reading only the first line of files named `criteria.md` in common places.
-Optionally, you can also keep the job list in a Google Sheet and the CVs in Google Drive, to check and update
+**Cloud mode:** nothing to install, works from your phone, the web or any computer (Windows included): your
+data lives in your own Google Drive (needs the Google Drive and Sheets connectors). Optionally, you can also keep the job list in a Google Sheet and the CVs in Google Drive, to check and update
 them from your phone (needs the Google Sheets and Drive connectors). Claude processes your data like any other conversation with Claude. Details: [SECURITY.md](SECURITY.md).
 
 ## For developers

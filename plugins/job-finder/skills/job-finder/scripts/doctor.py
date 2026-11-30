@@ -13,7 +13,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent  # skill folder
 SCRIPTS = ROOT / "scripts"
-CFG = f"python3 \"{SCRIPTS}/configure.py\""
+sys.path.insert(0, str(SCRIPTS))
+from jf_config import PY, soffice_path  # noqa: E402
+CFG = f"{PY} \"{SCRIPTS}/configure.py\""
 results = []
 
 
@@ -31,6 +33,8 @@ def run(cmd):
 def main():
     as_json = "--json" in sys.argv
     mac = sys.platform == "darwin"
+    win = os.name == "nt"
+    inst = (lambda m, w: f"macOS: {m}" if mac else f"Windows: {w}" if win else f"Linux: your package manager")
 
     # ---- data folder ----
     sys.path.insert(0, str(SCRIPTS))
@@ -95,16 +99,18 @@ def main():
                   f"type `/add-dir {data}`")
 
     # ---- machine ----
-    check("REQUIRED", "Python 3.10+", sys.version_info >= (3, 10), "USER must install: Python 3.10+ (macOS: brew install python). CLAUDE may run it after asking")
+    check("REQUIRED", "Python 3.10+", sys.version_info >= (3, 10), "USER must install: Python 3.10+ (" + inst("brew install python", "winget install Python.Python.3.12") + "). CLAUDE may run it after asking")
     check("REQUIRED", "Node.js 18+", shutil.which("node") and run(["node", "-e", "process.exit(Number(+process.versions.node.split('.')[0] < 18))"]),
-          "USER must install: Node.js 18+ (macOS: brew install node). CLAUDE may run it after asking")
+          "USER must install: Node.js 18+ (" + inst("brew install node", "winget install OpenJS.NodeJS.LTS") + "). CLAUDE may run it after asking")
     check("REQUIRED", "CV builder library (docx for Node)", run(["node", str(SCRIPTS / "build_cv.js"), "--check"]),
           "CLAUDE: run `npm install --prefix ~/.cache/job-finder docx` (ask first; installs one library into a cache folder)")
-    check("REQUIRED", "LibreOffice (PDF export)", shutil.which("soffice") or (mac and Path("/Applications/LibreOffice.app").exists()),
-          "CLAUDE: offer to run `brew install --cask libreoffice` (macOS); if `soffice` is still not on PATH: "
-          "`ln -s /Applications/LibreOffice.app/Contents/MacOS/soffice /usr/local/bin/soffice`")
+    check("REQUIRED", "LibreOffice (PDF export)", soffice_path(),
+          "CLAUDE: offer to run `" + inst("brew install --cask libreoffice", "winget install TheDocumentFoundation.LibreOffice")
+          + "` (the scripts find it in its usual folder; no PATH change needed)")
     check("REQUIRED", "Poppler (pdftotext, pdftoppm)", shutil.which("pdftotext") and shutil.which("pdftoppm"),
-          "CLAUDE: offer to run `brew install poppler` (macOS)")
+          "CLAUDE: offer to run `" + inst("brew install poppler", "winget install oschwartz10612.Poppler")
+          + "`; on Windows, open a new terminal afterwards so PATH picks it up. Or use cloud mode (references/cloud.md): "
+          "nothing to install")
 
     # ---- network ----
     try:

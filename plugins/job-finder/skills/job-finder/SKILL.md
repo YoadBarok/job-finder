@@ -17,19 +17,24 @@ their own folder.
 Talk to the person in plain language. Many users aren't technical: never show file names, JSON or commands
 unless they ask. Say what you're doing and what you need from them.
 
-The scripts live in this skill's folder under `scripts/` (call it `SCRIPTS`). Templates are in `templates/`,
+The scripts live in this skill's folder under `scripts/` (call it `SCRIPTS`). On Windows, run them with `python` (or `py`)
+where this says `python3`. Templates are in `templates/`,
 reference guides in `references/`. Read a reference file only when you reach that step.
 
 ## 0. Every session: where are we?
 
-1. **Find the data folder.** It's private, on the person's computer, outside this skill. It holds
+1. **Find the data folder.** It's private and outside this skill: on the person's computer, or in their Google
+   Drive (cloud mode). It holds
    `criteria.md`, `search.json`, `base/cv.base.json`, `apply_profile.json`, `jobs/` and `tracker.csv`. If `google.json` is
    there, sync the Google Sheet first (references/google.md): the person may have changed statuses on their phone.
    - Claude Code or a local shell: run `python3 SCRIPTS/doctor.py --json`. It finds or reports the folder and
      says what's missing; every fix starts with `CLAUDE:` (you do it, asking first) or `USER` (give them the step).
-   - Claude app (chat or Cowork): use the folder the person connected. If none is connected, ask them to create
-     a folder named "Job search" (Documents is fine) and connect it with **Add folder** in the desktop app.
-     Read `references/environments.md` for working with connected folders.
+   - **Cloud mode** (no folder; phone, web, or nothing installed): if the Google Drive connector is on, look for
+     the newest `jobfinder-data-*.zip` in their Drive. If there is one, load it and work from it, and save a new
+     snapshot at the end: follow `references/cloud.md` exactly.
+   - Claude app with a connected folder: use it (`references/environments.md`). Nothing connected and no cloud
+     snapshot: offer the choice (setup.md step 1): cloud mode with Google Drive (works from the phone), or a
+     folder on their computer connected with **Add folder** in the desktop app.
 2. **Nothing there yet, or still templates?** Run setup: read `references/setup.md` and follow it.
    **Do not search or tailor anything until setup is complete**, even if asked. Explain kindly that you need
    their CV and preferences first, because a CV built without them could contain invented facts.

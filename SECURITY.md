@@ -22,6 +22,10 @@ Your CV, preferences, form answers and job folders stay in your folder. This rep
 no personal data, and tests check for email addresses and phone numbers. Claude processes what you share with it
 like any other conversation with Claude.
 
+**Optional cloud mode:** your preferences, answer bank, confidential-terms list, base CV, tracker and CVs are kept
+in your own Google Drive (a new small snapshot after each session), private to you, so Job Finder works with nothing
+on your computer.
+
 **Optional Google Sheets and Drive mode:** if you turn it on, your tracker rows (company, role, link, status,
 notes) and the CV PDFs it makes are also saved in your own Google Drive, private to you. Your preferences, answer
 bank, confidential-terms list and base CV files stay local. It never shares, moves or deletes your Drive files.

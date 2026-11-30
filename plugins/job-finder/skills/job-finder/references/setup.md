@@ -13,8 +13,11 @@ show file names. Never write "TBD" and move on: the readiness check treats it as
   once. Claude app → they create a folder (e.g. "Job search" in Documents) and connect it with **Add folder**;
   copy the files from `templates/` into it (`templates/cv.json` → `base/cv.base.json`), then create an empty
   `jobs/` folder and a `tracker.csv` with the header `company,role,link,score,date_found,source,cost_usd,status,updated,note`.
-- **Where to manage it:** offer the Google Sheets and Drive mode (track and apply from the phone; see
-  google.md). Default is the local folder only. With Google, they can paste a Drive link to their CV in step 2.
+- **Where to keep it:** three choices, in plain words. (1) **Cloud** (cloud.md): everything in their Google Drive,
+  nothing to install, works from the phone, the web and any computer. Best for most people. (2) **Folder plus
+  Google** (google.md): files on their computer, tracker and CVs also in Google. (3) **Folder only.** Cloud and
+  Google need the Google Drive and Sheets connectors; suggest them if missing. With Google, they can paste a Drive
+  link to their CV in step 2.
 - Claude Code may also need: `npm install --prefix ~/.cache/job-finder docx`, LibreOffice and Poppler.
   Explain each in one line and ask before installing anything.
 

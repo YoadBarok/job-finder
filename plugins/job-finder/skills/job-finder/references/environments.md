@@ -15,7 +15,7 @@ project, ask the person to type `/add-dir <path>` once (or configure.py `--claud
   workspace, use your own document tools to produce the same .docx and .pdf, following cv-rules.md.
 - If your workspace can't reach the job-board feeds, use web fetch on the same URLs.
 
-## No folder at all (e.g. phone or web without the desktop app)
-Explain that Job Finder keeps their CV and job list in a folder on their computer, and ask them to open the
-Claude desktop app and connect one. Until then, you can still review a pasted job description against a CV
+## No folder at all (phone, web, or a computer without the desktop app)
+Use cloud mode (cloud.md): the data lives in their Google Drive and everything runs in your workspace. Without
+the Google Drive connector, suggest it; until it's on, you can still review a pasted job description against a CV
 they attach, but don't run setup.

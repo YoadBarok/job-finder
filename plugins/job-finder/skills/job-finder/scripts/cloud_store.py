@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Cloud mode: the data folder lives in the person's Google Drive as dated snapshots, so Job Finder runs with nothing
+on their computer (phone, web, any OS). See references/cloud.md.
+
+Drive can't change a file after creating it, so each session ends by uploading a new snapshot (a small zip of the
+files that change: criteria, answer bank, settings, base CV, tracker, seen jobs) to "Job Finder/Data", and the
+next session starts from the newest one. Older snapshots are a free backup history.
+
+  cloud_store.py unpack --src <snapshot .zip, or a saved download_file_content result> --data <empty work dir>
+  cloud_store.py pack   --data <work dir> [--out-dir DIR]     # prints the zip's path, sha256 and Drive title
+
+CVs and job folders go to Drive as their own files (references/google.md); the tracker is also the Jobs tab.
+"""
+import argparse, base64, datetime as dt, hashlib, io, json, os, re, sys, zipfile
+from pathlib import Path
+
+FILES = ["criteria.md", "search.json", "companies.json", "apply_profile.json", "answers.md", "forbidden_terms.txt",
+         "tracker.csv", "seen.json", "board_state.json", "feeds_state.json", "google.json", "sheet_state.json",
+         "apify-runs.csv"]
+DIRS = ["base"]          # the approved base CV (cv.base.json, base.pdf)
+MAX_BYTES = 5_000_000    # a snapshot is normally well under 1 MB
+
+
+def zip_bytes(src: Path) -> bytes:
+    """The snapshot from a .zip file, or from a tool result that holds it as base64 (download_file_content)."""
+    raw = src.read_bytes()
+    if raw[:2] == b"PK":
+        return raw
+    text = raw.decode("utf-8", "ignore")
+    runs = re.findall(r"[A-Za-z0-9+/=]{200,}", text.replace("\\n", "").replace("\\/", "/"))
+    for run in sorted(runs, key=len, reverse=True):
+        try:
+            b = base64.b64decode(run + "=" * (-len(run) % 4))
+        except ValueError:
+            continue
+        if b[:2] == b"PK":
+            return b
+    sys.exit("no zip snapshot found in that file")
+
+
+def safe_members(z: zipfile.ZipFile):
+    for m in z.infolist():
+        name = m.filename
+        if name.endswith("/") or name.startswith(("/", "\\")) or ".." in Path(name).parts or m.file_size > MAX_BYTES:
+            continue
+        if name in FILES or any(name.startswith(d + "/") for d in DIRS):
+            yield m
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["pack", "unpack"])
+    ap.add_argument("--data", required=True)
+    ap.add_argument("--src")
+    ap.add_argument("--out-dir")
+    a = ap.parse_args()
+    d = Path(a.data).expanduser()
+    os.umask(0o077)
+
+    if a.cmd == "unpack":
+        if not a.src:
+            sys.exit("unpack needs --src")
+        z = zipfile.ZipFile(io.BytesIO(zip_bytes(Path(a.src))))
+        got = []
+        for m in safe_members(z):
+            p = d / m.filename
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(z.read(m))
+            got.append(m.filename)
+        for sub in ("jobs", "candidates", "base"):
+            (d / sub).mkdir(parents=True, exist_ok=True)
+        meta = json.loads(z.read("snapshot.json")) if "snapshot.json" in z.namelist() else {}
+        print(json.dumps({"dataDir": str(d), "files": sorted(got), "created": meta.get("created")}, indent=1))
+        return
+
+    now = dt.datetime.now()
+    out_dir = Path(a.out_dir) if a.out_dir else d.parent
+    out_dir.mkdir(parents=True, exist_ok=True)
+    title = f"jobfinder-data-{now:%Y-%m-%d-%H%M}.zip"
+    out = out_dir / title
+    names = []
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in FILES:
+            if (d / f).is_file():
+                z.write(d / f, f); names.append(f)
+        for sub in DIRS:
+            for p in sorted((d / sub).rglob("*")):
+                if p.is_file() and p.stat().st_size <= MAX_BYTES:
+                    rel = p.relative_to(d).as_posix(); z.write(p, rel); names.append(rel)
+        z.writestr("snapshot.json", json.dumps({"created": now.isoformat(timespec="minutes"), "files": names}))
+    sha = hashlib.sha256(out.read_bytes()).hexdigest()
+    print(json.dumps({"path": str(out.resolve()), "title": title, "bytes": out.stat().st_size, "sha256": sha,
+                      "fileReference": f"sha256:{sha}:{out.resolve().as_posix()}", "files": len(names)}, indent=1))
+
+
+if __name__ == "__main__":
+    main()
