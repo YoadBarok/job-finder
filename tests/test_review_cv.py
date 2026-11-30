@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "plugins/job-fin
 from review_cv import review  # noqa: E402
 
 GOOD = {"name": "Dana Levi", "headline": "SENIOR BACKEND ENGINEER",
-        "contact": [{"t": "Berlin"}, {"t": "+49 151 2345678"}, {"t": "dana@example.org"}, {"t": "linkedin.com/in/danalevi"}],
+        "contact": [{"t": "Berlin"}, {"t": "030 555 0100"}, {"t": "dana@example.com"}, {"t": "linkedin.com/in/danalevi"}],
         "profile": "Backend engineer with 8 years building payment APIs in Go and PostgreSQL. Led the move to "
                    "event-driven settlement that now handles 2M transactions a day.",
         "skills": [["Languages", "Go, TypeScript, SQL"], ["Data", "PostgreSQL, Kafka, Redis"]],
@@ -28,7 +28,7 @@ class ReviewCv(unittest.TestCase):
         bad = json.loads(json.dumps(GOOD))
         bad["headline"] = "BACKEND ENGINEER / DATA ENGINEER / TEAM LEAD"
         bad["profile"] = "I am a passionate, results-driven engineer who leverages cutting-edge technology."
-        bad["contact"] = [{"t": "Berlin"}, {"t": "★ dana@example.org"}]
+        bad["contact"] = [{"t": "Berlin"}, {"t": "★ dana@example.com"}]
         bad["jobs"][0]["bullets"] = [["", "Responsible for the settlement service."], ["", "Worked on various APIs."],
                                      ["", "Helped the team with releases and many other significantly important tasks."]]
         r = review(bad)
@@ -53,7 +53,7 @@ class ReviewCv(unittest.TestCase):
         self.assertIn("Go", r["match"]["present"])
 
     def test_pdf_text_order(self):
-        r = review(GOOD, pdf_text="Experience\nDana Levi\ndana@example.org")
+        r = review(GOOD, pdf_text="Experience\nDana Levi\ndana@example.com")
         self.assertTrue(any("first line" in i["msg"] for i in r["issues"] if i["level"] == "FAIL"))
 
 

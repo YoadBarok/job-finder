@@ -89,3 +89,21 @@ class CloudSetupContract(unittest.TestCase):
         got = run("unpack", "--src", out["path"], "--data", str(dst))
         for f in ("criteria.md", "search.json", "tracker.csv", "base/cv.base.json", "answers.md"):
             self.assertIn(f, got["files"])
+
+
+class RecentCandidates(unittest.TestCase):
+    def test_recent_search_results_travel_old_ones_dont(self):
+        import datetime as dt
+        d = Path(tempfile.mkdtemp())
+        (d / "candidates").mkdir()
+        today = dt.date.today().isoformat()
+        (d / "candidates" / f"{today}-shortlist.md").write_text("today")
+        (d / "candidates" / "2020-01-01.json").write_text("old")
+        (d / "criteria.md").write_text("x")
+        out = run("pack", "--data", str(d), "--out-dir", tempfile.mkdtemp())
+        names = zipfile.ZipFile(out["path"]).namelist()
+        self.assertIn(f"candidates/{today}-shortlist.md", names)
+        self.assertNotIn("candidates/2020-01-01.json", names)
+        dst = Path(tempfile.mkdtemp())
+        run("unpack", "--src", out["path"], "--data", str(dst))
+        self.assertEqual((dst / "candidates" / f"{today}-shortlist.md").read_text(), "today")

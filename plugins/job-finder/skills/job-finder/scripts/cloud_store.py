@@ -18,6 +18,7 @@ FILES = ["criteria.md", "search.json", "companies.json", "apply_profile.json", "
          "tracker.csv", "seen.json", "board_state.json", "feeds_state.json", "google.json", "sheet_state.json",
          "apify-runs.csv"]
 DIRS = ["base", "background"]  # the approved base CV; background notes (role summaries: context only, never quoted)
+RECENT = {"candidates": 7}  # search results: keep the last N days (files are named YYYY-MM-DD...)
 MAX_BYTES = 5_000_000    # a snapshot is normally well under 1 MB
 
 
@@ -43,7 +44,7 @@ def safe_members(z: zipfile.ZipFile):
         name = m.filename
         if name.endswith("/") or name.startswith(("/", "\\")) or ".." in Path(name).parts or m.file_size > MAX_BYTES:
             continue
-        if name in FILES or any(name.startswith(d + "/") for d in DIRS):
+        if name in FILES or any(name.startswith(d + "/") for d in list(DIRS) + list(RECENT)):
             yield m
 
 
@@ -83,8 +84,11 @@ def main():
         for f in FILES:
             if (d / f).is_file():
                 z.write(d / f, f); names.append(f)
-        for sub in DIRS:
+        cutoff = (now - dt.timedelta(days=max(RECENT.values()))).strftime("%Y-%m-%d")
+        for sub in list(DIRS) + list(RECENT):
             for p in sorted((d / sub).rglob("*")):
+                if sub in RECENT and p.name[:10] < cutoff:
+                    continue
                 if p.is_file() and p.stat().st_size <= MAX_BYTES:
                     rel = p.relative_to(d).as_posix(); z.write(p, rel); names.append(rel)
         z.writestr("snapshot.json", json.dumps({"created": now.isoformat(timespec="minutes"), "files": names}))
