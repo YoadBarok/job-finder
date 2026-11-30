@@ -4,7 +4,7 @@ For people who use Claude on a phone, on the web, or on a computer they can't in
 in Claude's own workspace, and the data lives in the person's Google Drive:
 
 - **Job Finder/Data/**: dated snapshots `jobfinder-data-YYYY-MM-DD-HHMM.zip` of the files that change (criteria,
-  answer bank, settings, base CV, tracker, seen jobs). The newest one is the current state; older ones are backups.
+  answer bank, settings, base CV, `background/` notes, tracker, seen jobs). The newest one is the current state; older ones are backups.
 - **Job Finder tracker** (Google Sheet): the Jobs tab, synced as in google.md.
 - **Job Finder/CVs/<job folder>/**: each job's CV PDF (and notes.md / APPLY.md if useful on the phone).
 

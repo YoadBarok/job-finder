@@ -17,7 +17,7 @@ from pathlib import Path
 FILES = ["criteria.md", "search.json", "companies.json", "apply_profile.json", "answers.md", "forbidden_terms.txt",
          "tracker.csv", "seen.json", "board_state.json", "feeds_state.json", "google.json", "sheet_state.json",
          "apify-runs.csv"]
-DIRS = ["base"]          # the approved base CV (cv.base.json, base.pdf)
+DIRS = ["base", "background"]  # the approved base CV; background notes (role summaries: context only, never quoted)
 MAX_BYTES = 5_000_000    # a snapshot is normally well under 1 MB
 
 
