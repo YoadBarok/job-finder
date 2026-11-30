@@ -64,3 +64,28 @@ class WindowsHelpers(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CloudSetupContract(unittest.TestCase):
+    """What a brand-new cloud user depends on: the domain list matches the code, and a fresh folder round-trips."""
+    def test_domains_cover_every_host_the_search_uses(self):
+        import re, jf_config
+        code = (SCRIPTS / "poll_boards.py").read_text()
+        hosts = set(re.findall(r"https://([a-z0-9{}.-]+)", code)) - {"himalayas.app"}  # himalayas: browser-blocked, optional
+        allowed = jf_config.BOARD_DOMAINS + jf_config.FEED_DOMAINS
+        for h in hosts:
+            h = h.replace("{slug}", "*")
+            self.assertIn(h, allowed, f"add {h} to BOARD_DOMAINS/FEED_DOMAINS and references/cloud.md")
+        cloud = (SCRIPTS.parent / "references/cloud.md").read_text()
+        for dom in allowed:
+            self.assertIn(dom, cloud)
+
+    def test_fresh_user_folder_round_trips_through_a_snapshot(self):
+        d = Path(tempfile.mkdtemp()) / "new"
+        subprocess.run([sys.executable, str(SCRIPTS / "configure.py"), "--data", str(d)], capture_output=True, check=True,
+                       env={**os.environ, "XDG_CONFIG_HOME": tempfile.mkdtemp()})
+        out = run("pack", "--data", str(d), "--out-dir", tempfile.mkdtemp())
+        dst = Path(tempfile.mkdtemp()) / "w"
+        got = run("unpack", "--src", out["path"], "--data", str(dst))
+        for f in ("criteria.md", "search.json", "tracker.csv", "base/cv.base.json", "answers.md"):
+            self.assertIn(f, got["files"])

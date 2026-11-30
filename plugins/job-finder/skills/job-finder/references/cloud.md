@@ -30,17 +30,19 @@ Never trash old snapshots unless the person asks; they're small.
 
 ## Searching for jobs from the cloud
 The workspace often can't reach the job boards (the doctor's network check fails). In order:
-1. **Network setting:** suggest once: Settings > Capabilities > Code execution > allow network egress, and add the
-   job-board domains (boards-api.greenhouse.io, api.ashbyhq.com, api.lever.co, apply.workable.com,
-   *.recruitee.com, *.jobs.personio.de, plus feeds: www.arbeitnow.com, jobicy.com, remoteok.com, remotive.com).
-   A new chat picks it up. If the check still fails, the setting isn't honored on that plan yet: move on.
+1. **Allowed websites:** ask once: claude.ai in a browser > Settings > Capabilities > Allowed websites, keep
+   "Standard download sites only", and add: boards-api.greenhouse.io, api.ashbyhq.com, api.lever.co,
+   apply.workable.com, *.recruitee.com, *.jobs.personio.de, www.arbeitnow.com, jobicy.com, remoteok.com,
+   remotive.com (the doctor prints the same list). Then a **new chat**: a running chat keeps its old network.
+   If the doctor's network check still fails there, the setting isn't honored on that plan yet: move on.
 2. **Desktop app with the built-in browser** (any OS): the browser fallback in sourcing.md.
 3. **Apify** (paid, within the approved budget): LinkedIn public search (sourcing.md).
 4. **Web search and fetch** for a few named companies or a pasted job link.
 Say which one was used and what it couldn't cover.
 
 ## Setup in cloud mode
-Same interview as setup.md, with these differences: no folder step; their CV comes as a Drive link or an
+Same interview as setup.md, with these differences: ask for the Allowed websites above at the start (it
+needs a new chat to take effect, so the first search may be in the next chat); no folder step; their CV comes as a Drive link or an
 attachment; create the Drive folders (Job Finder, Data, CVs) and the tracker sheet (google.md) at the start;
 save a snapshot after each step of the interview, so nothing is lost if the chat ends early.
 Tell them once, plainly: their preferences, answer bank, confidential-terms list and CVs are stored in their own

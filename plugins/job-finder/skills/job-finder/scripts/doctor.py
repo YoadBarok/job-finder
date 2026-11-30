@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent  # skill folder
 SCRIPTS = ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS))
-from jf_config import PY, soffice_path  # noqa: E402
+from jf_config import PY, soffice_path, BOARD_DOMAINS, FEED_DOMAINS  # noqa: E402
 CFG = f"{PY} \"{SCRIPTS}/configure.py\""
 results = []
 
@@ -120,7 +120,10 @@ def main():
     except Exception:
         net = False
     check("RECOMMENDED", "Network: public job boards reachable", net,
-          "CLAUDE: this shell can't reach the job boards (common in cloud sandboxes). Use the browser fallback: "
+          "CLAUDE: this shell can't reach the job boards (common in cloud sandboxes). Ask the USER once to open claude.ai "
+          "in a browser > Settings > Capabilities > Allowed websites, add: " + ", ".join(BOARD_DOMAINS + FEED_DOMAINS)
+          + " (keep 'Standard download sites only'), then start a NEW chat (a running chat keeps its old network). "
+          "Meanwhile, or if it still fails, use the browser fallback in the desktop app: "
           "`browser_fetch.py --data <DATA>` writes a script to run in Claude's browser, then "
           "`poll_boards.py --import <saved pages> --no-feeds` (see references/sourcing.md)")
 

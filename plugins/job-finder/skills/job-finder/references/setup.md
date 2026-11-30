@@ -17,7 +17,8 @@ show file names. Never write "TBD" and move on: the readiness check treats it as
   nothing to install, works from the phone, the web and any computer. Best for most people. (2) **Folder plus
   Google** (google.md): files on their computer, tracker and CVs also in Google. (3) **Folder only.** Cloud and
   Google need the Google Drive and Sheets connectors; suggest them if missing. With Google, they can paste a Drive
-  link to their CV in step 2.
+  link to their CV in step 2. Cloud: follow cloud.md's setup steps (Drive folders, sheet, Allowed websites,
+  a snapshot after each step).
 - Claude Code may also need: `npm install --prefix ~/.cache/job-finder docx`, LibreOffice and Poppler.
   Explain each in one line and ask before installing anything.
 

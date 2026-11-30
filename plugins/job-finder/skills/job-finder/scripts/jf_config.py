@@ -86,3 +86,9 @@ def soffice_path():
 
 
 PY = "python" if os.name == "nt" else "python3"  # on Windows, python3 often opens the Microsoft Store instead
+
+# Every host the job search contacts. Cloud users add these under Settings > Capabilities > Allowed websites
+# (claude.ai in a browser); tests check this list against poll_boards.py and references/cloud.md.
+BOARD_DOMAINS = ["boards-api.greenhouse.io", "api.ashbyhq.com", "api.lever.co", "apply.workable.com",
+                 "*.recruitee.com", "*.jobs.personio.de"]
+FEED_DOMAINS = ["www.arbeitnow.com", "jobicy.com", "remoteok.com", "remotive.com"]
