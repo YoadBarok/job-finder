@@ -107,3 +107,27 @@ class RecentCandidates(unittest.TestCase):
         dst = Path(tempfile.mkdtemp())
         run("unpack", "--src", out["path"], "--data", str(dst))
         self.assertEqual((dst / "candidates" / f"{today}-shortlist.md").read_text(), "today")
+
+
+class SaveGuards(unittest.TestCase):
+    def _data(self):
+        d = Path(tempfile.mkdtemp())
+        (d / "criteria.md").write_text("x"); (d / "tracker.csv").write_text("company,role,link\n")
+        return d
+
+    def test_refuses_empty_tracker(self):
+        d = self._data(); (d / "tracker.csv").write_text("")
+        p = subprocess.run([sys.executable, str(SCRIPTS / "cloud_store.py"), "pack", "--data", str(d)], capture_output=True, text=True)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("empty", p.stderr)
+
+    def test_refuses_to_overwrite_newer_snapshot(self):
+        first = run("pack", "--data", str(self._data()), "--out-dir", tempfile.mkdtemp())
+        work = Path(tempfile.mkdtemp())
+        run("unpack", "--src", first["path"], "--data", str(work))
+        p = subprocess.run([sys.executable, str(SCRIPTS / "cloud_store.py"), "pack", "--data", str(work),
+                            "--newest", "jobfinder-data-2099-01-01-0000.zip"], capture_output=True, text=True)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("newer", p.stderr)
+        ok = run("pack", "--data", str(work), "--out-dir", tempfile.mkdtemp(), "--newest", first["title"])
+        self.assertTrue(ok["path"].endswith(".zip"))

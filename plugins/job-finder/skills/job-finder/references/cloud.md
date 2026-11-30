@@ -21,7 +21,12 @@ Drive can't change a file after creating it, which is why the data is saved as a
 
 ## End of every session (and after each finished step in a long one)
 1. Sync the Jobs tab (google.md), upload new CVs to Drive.
-2. `python3 SCRIPTS/cloud_store.py pack --data ~/jf --out-dir ~/jf-out`. It prints `fileReference`.
+2. Look up the newest snapshot's title again (as at the start), then
+   `python3 SCRIPTS/cloud_store.py pack --data ~/jf --out-dir ~/jf-out --newest <that title>`. It prints
+   `fileReference`. It refuses when another session saved after this one started (a long phone chat is the usual
+   case): download the newer snapshot, unpack it to another folder, carry this session's changes over (tracker
+   rows via track.py, notes, criteria lines, CV files), and pack from there. Never upload over newer work.
+   It also refuses when a data file is empty: rebuild it (tracker.csv from the Jobs tab) before saving.
 3. Drive `create_file`: `title` from the output, `parentId` = the Data folder, `contentMimeType: "application/zip"`,
    `disableConversionToGoogleType: true`, `base64Content` = the `fileReference` (the app sends the file itself;
    the path must be under the home folder, not /tmp). Never type the zip's base64 by hand.
