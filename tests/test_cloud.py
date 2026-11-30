@@ -124,7 +124,7 @@ class SaveGuards(unittest.TestCase):
     def test_refuses_to_overwrite_newer_snapshot(self):
         first = run("pack", "--data", str(self._data()), "--out-dir", tempfile.mkdtemp())
         work = Path(tempfile.mkdtemp())
-        run("unpack", "--src", first["path"], "--data", str(work))
+        run("unpack", "--src", first["path"], "--data", str(work), "--title", first["title"])
         p = subprocess.run([sys.executable, str(SCRIPTS / "cloud_store.py"), "pack", "--data", str(work),
                             "--newest", "jobfinder-data-2099-01-01-0000.zip"], capture_output=True, text=True)
         self.assertNotEqual(p.returncode, 0)

@@ -15,7 +15,7 @@ Drive can't change a file after creating it, which is why the data is saved as a
 1. Find the newest snapshot: Drive `search_files` with `title contains 'jobfinder-data-' and mimeType =
    'application/zip'`, `orderBy: "modifiedTime desc"`, `pageSize: 1`. (google.json inside also has `dataFolderId`.)
 2. `download_file_content` on it. The app saves the binary to a file and gives the path.
-3. `python3 SCRIPTS/cloud_store.py unpack --src <that path> --data ~/jf` (any empty folder in the workspace), then
+3. `python3 SCRIPTS/cloud_store.py unpack --src <that path> --data ~/jf --title <the snapshot's title>` (any empty folder in the workspace), then
    use `--data ~/jf` (or `export JOB_FINDER_DATA=~/jf`) for every script, exactly as with a local folder.
 4. Sync the Jobs tab first (google.md): statuses changed on the phone come in.
 
