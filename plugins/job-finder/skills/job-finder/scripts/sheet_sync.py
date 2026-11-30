@@ -275,7 +275,7 @@ def main():
                                             "properties": {"pixelSize": widths[h]}, "fields": "pixelSize"}}
              for i, h in enumerate(HEADER)] + [
             {"repeatCell": {"range": {"sheetId": a.sheet_id, "startRowIndex": 0, "startColumnIndex": n - 1, "endColumnIndex": n},
-                            "cell": {"userEnteredFormat": {"wrapStrategy": "CLIP"}}, "fields": "userEnteredFormat.wrapStrategy"}} + [
+                            "cell": {"userEnteredFormat": {"wrapStrategy": "CLIP"}}, "fields": "userEnteredFormat.wrapStrategy"}}] + [
             {"addConditionalFormatRule": {"index": i, "rule": {
                 "ranges": [{"sheetId": a.sheet_id, "startRowIndex": 1, "startColumnIndex": 0, "endColumnIndex": 1}],
                 "booleanRule": {"condition": {"type": "TEXT_EQ", "values": [{"userEnteredValue": s}]},
