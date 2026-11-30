@@ -21,7 +21,12 @@ def run(d, *args, ok=True):
 
 def displayed(write):
     """What get_values would show after the write: apostrophes hidden, nulls keep the old cell."""
-    return [[("" if c is None else str(c).lstrip("'")) for c in row] for row in write["values"]]
+    import re
+    def show(c):
+        c = "" if c is None else str(c)
+        m = re.match(r'^=HYPERLINK\("[^"]*","([^"]*)"\)$', c)
+        return m.group(1) if m else c.lstrip("'")
+    return [[show(c) for c in row] for row in write["values"]]
 
 
 class SheetSync(unittest.TestCase):
@@ -54,8 +59,11 @@ class SheetSync(unittest.TestCase):
 
     def test_first_sync_writes_header_and_text_safe_cells(self):
         rep, write = self.sync([])
-        self.assertEqual(write["values"][0][:4], ["Status", "Company", "Role", "Apply link"])
+        self.assertEqual(write["values"][0][:4], ["Status", "Company", "Role", "Apply"])
+        self.assertEqual(write["values"][0][-1], "Job URL")
         row = write["values"][1]
+        self.assertEqual(row[3], '=HYPERLINK("%s","Apply")' % A)
+        self.assertEqual(row[-1], "'" + A)
         self.assertEqual(row[0], "'cv-ready")
         self.assertEqual(row[5], 80)              # score stays a number
         self.assertEqual(row[6], "'2026-11-20")   # dates stay text, not locale dates
@@ -94,7 +102,7 @@ class SheetSync(unittest.TestCase):
 
     def test_rows_added_and_deleted_by_person(self):
         sheet = self.first_sync()
-        sheet.append(["found", "Gamma", "Designer", C] + [""] * 6)   # typed in by hand
+        sheet.append(["found", "Gamma", "Designer", C] + [""] * 7)   # typed in by hand: URL pasted under Apply
         del sheet[2]                                                  # Beta row deleted
         rep, write = self.sync(sheet)
         links = [r["link"] for r in track.load(self.d / "tracker.csv")]
@@ -107,7 +115,7 @@ class SheetSync(unittest.TestCase):
     def test_reordered_and_extra_columns_are_respected(self):
         sheet = self.first_sync()
         hdr = sheet[0]
-        order = [3, 0, 1, 2] + list(range(4, len(hdr)))
+        order = [len(hdr) - 1, 0, 1, 2] + list(range(3, len(hdr) - 1))
         moved = [[r[i] if i < len(r) else "" for i in order] + ["my column"] for r in sheet]
         moved[0][-1] = "Salary guess"
         rep, write = self.sync(moved)
@@ -121,9 +129,25 @@ class SheetSync(unittest.TestCase):
     def test_cv_link(self):
         self.first_sync()
         run(self.d, "set-cv", "--link", A, "--url", "https://drive.google.com/file/d/X")
-        rep, write = self.sync(displayed({"values": [["Status", "Company", "Role", "Apply link", "CV"]]}) +
-                               [["cv-ready", "Acme", "Senior Engineer", A, ""], ["applied", "Beta", "Senior Engineer", B, ""]])
-        self.assertEqual(write["values"][0][4], "'https://drive.google.com/file/d/X")
+        rep, write = self.sync([["Status", "Company", "Role", "Apply", "CV", "Job URL"],
+                                ["cv-ready", "Acme", "Senior Engineer", "Apply", "", A],
+                                ["applied", "Beta", "Senior Engineer", "Apply", "", B]])
+        self.assertEqual(write["values"][0][4], '=HYPERLINK("https://drive.google.com/file/d/X","CV")')
+        self.assertEqual(self.confirm(displayed({"values": [["Status", "Company", "Role", "Apply", "CV", "Job URL"]] +
+                                                 write["values"]})).returncode, 0)
+
+    def test_migrates_old_layout(self):
+        self.first_sync()
+        old = [["Status", "Company", "Role", "Apply link", "CV", "Score", "Found", "Updated", "Source", "Note"],
+               ["applied", "Acme", "Senior Engineer", A, "", "80", "2026-11-20", "2026-11-20", "pasted", "hi"],
+               ["applied", "Beta", "Senior Engineer", B, "", "80", "2026-11-20", "2026-11-20", "pasted", ""]]
+        rep, write = self.sync(old)
+        self.assertTrue(rep["migrated"])
+        self.assertEqual(write["range"], "'Jobs'!A1")
+        self.assertEqual(write["values"][0][-1], "Job URL")
+        t = {r["link"]: r for r in track.load(self.d / "tracker.csv")}
+        self.assertEqual(t[A]["status"], "applied")   # person's edit still taken during migration
+        self.assertEqual(t[A]["note"], "hi")
 
     def test_format_requests_have_status_dropdown(self):
         out = json.loads(run(self.d, "format", "--sheet-id", "0").stdout)

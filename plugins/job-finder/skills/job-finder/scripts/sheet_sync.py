@@ -25,13 +25,17 @@ from jf_config import data_dir  # noqa: E402
 import track  # noqa: E402
 
 # sheet header -> tracker field. Status first and the apply link early, so it reads well on a phone.
-COLUMNS = [("Status", "status"), ("Company", "company"), ("Role", "role"), ("Apply link", "link"),
+# "Apply" and "CV" show short clickable labels (=HYPERLINK); the full URL, which rows are matched by, sits in the
+# last column. A label reads back as just "Apply"/"CV", so those cells only count as changed when someone pastes a URL.
+COLUMNS = [("Status", "status"), ("Company", "company"), ("Role", "role"), ("Apply", "apply"),
            ("CV", "cv"), ("Score", "score"), ("Found", "date_found"), ("Updated", "updated"),
-           ("Source", "source"), ("Note", "note")]
-FIELDS = [f for _, f in COLUMNS]
+           ("Source", "source"), ("Note", "note"), ("Job URL", "link")]
 HEADER = [h for h, _ in COLUMNS]
-ALIASES = {"link": "link", "apply": "link", "url": "link", "job link": "link", "apply link": "link",
-           "cv link": "cv", "cv": "cv", "date found": "date_found", "found": "date_found", "notes": "note"}
+FIELDS = ["status", "company", "role", "link", "cv", "score", "date_found", "updated", "source", "note"]
+LABELS = {"apply": "Apply", "cv": "CV"}
+ALIASES = {"link": "link", "url": "link", "job link": "link", "job url": "link", "apply link": "apply",
+           "apply": "apply", "cv link": "cv", "cv": "cv", "date found": "date_found", "found": "date_found",
+           "notes": "note"}
 CONFIG, STATE = "google.json", "sheet_state.json"
 
 
@@ -87,6 +91,8 @@ def cell(field, v):
         return int(v) if re.fullmatch(r"\d{1,3}", v) else v
     if v == "":
         return ""
+    if field in LABELS and re.match(r"^https?://", v):
+        return '=HYPERLINK("%s","%s")' % (v.replace('"', '%22'), LABELS[field])
     return "'" + v  # an apostrophe stores text as typed: no dates, numbers or formulas from job titles
 
 
@@ -106,15 +112,24 @@ def merge(rows, cvs, values, base, deleted):
     by_link = {r["link"]: r for r in rows}
     header = values[0] if values else []
     hmap = header_map(header) if header else {}
-    if values and "link" not in hmap.values():
-        sys.exit("the sheet has no 'Apply link' column; fix the header row (see references/google.md)")
-    if not header:
+    if values and not {"link", "apply"} & set(hmap.values()):
+        sys.exit("the sheet has no 'Job URL' column; fix the header row (see references/google.md)")
+    migrate = bool(values) and "link" not in hmap.values()  # 1.6.0 layout: URLs in "Apply link"
+    read_map = {i: ("link" if f == "apply" and migrate else f) for i, f in hmap.items()}
+    if not header or migrate:
         header = HEADER[:]
-        hmap = {i: f for i, f in enumerate(FIELDS)}
+        hmap = {i: f for i, f in enumerate(f for _, f in COLUMNS)}
+    rep["migrated"] = migrate
     out_rows, seen = [], set()
 
     for row in values[1:]:
-        s = {f: (row[i] if i < len(row) else "") for i, f in hmap.items()}
+        s = {f: (row[i] if i < len(row) else "") for i, f in read_map.items()}
+        for f in LABELS:  # a label means "unchanged"; a pasted URL is a real value
+            if f in s and not re.match(r"^https?://", s[f].strip()):
+                del s[f]
+        if s.get("apply") and not s.get("link", "").strip():
+            s["link"] = s["apply"]
+        s.pop("apply", None)
         link = s.get("link", "").strip()
         if not link:
             out_rows.append(None)  # a blank or note row: leave it alone
@@ -177,9 +192,12 @@ def merge(rows, cvs, values, base, deleted):
     def sheet_row(link):
         r = by_link[link]
         vals = {f: (cvs.get(link, "") if f == "cv" else r.get(f, "")) for f in FIELDS}
+        vals["apply"] = link
         return [cell(hmap[i], vals[hmap[i]]) if i in hmap else None for i in range(len(header))]
 
     block = [sheet_row(l) if l else [None] * len(header) for l in out_rows]
+    if migrate:  # rows the old layout had but we can't place: keep their spot empty rather than shift rows
+        block = [b if b is not None else [None] * len(header) for b in block]
     expect = {l: {f: norm(f, (cvs.get(l, "") if f == "cv" else by_link[l].get(f, ""))) for f in FIELDS}
               for l in out_rows if l}
     rep["from_tracker"] = sorted({by_link[l]["company"] for l in out_rows if l and base.get(l) and
@@ -233,8 +251,8 @@ def main():
 
     if a.cmd == "format":
         n = len(COLUMNS)
-        widths = {"Status": 110, "Company": 150, "Role": 280, "Apply link": 220, "CV": 160, "Score": 60,
-                  "Found": 95, "Updated": 95, "Source": 150, "Note": 320}
+        widths = {"Status": 110, "Company": 150, "Role": 280, "Apply": 70, "CV": 50, "Score": 60,
+                  "Found": 95, "Updated": 95, "Source": 150, "Note": 320, "Job URL": 120}
         reqs = [
             {"updateSheetProperties": {"properties": {"sheetId": a.sheet_id, "title": tab,
                                                       "gridProperties": {"frozenRowCount": 1}},
@@ -252,7 +270,9 @@ def main():
         ] + [{"updateDimensionProperties": {"range": {"sheetId": a.sheet_id, "dimension": "COLUMNS",
                                                       "startIndex": i, "endIndex": i + 1},
                                             "properties": {"pixelSize": widths[h]}, "fields": "pixelSize"}}
-             for i, h in enumerate(HEADER)]
+             for i, h in enumerate(HEADER)] + [
+            {"repeatCell": {"range": {"sheetId": a.sheet_id, "startRowIndex": 0, "startColumnIndex": n - 1, "endColumnIndex": n},
+                            "cell": {"userEnteredFormat": {"wrapStrategy": "CLIP"}}, "fields": "userEnteredFormat.wrapStrategy"}}]
         print(json.dumps({"requests": reqs}, indent=1))
         return
 
@@ -270,7 +290,7 @@ def main():
         save_json(cfg_p, cfg)
         st["pending"] = {"rows": expect, "deleted": st["deleted"]}
         save_json(st_p, st)
-        write = ({"range": f"{qtab}!A2", "values": block} if values else
+        write = ({"range": f"{qtab}!A2", "values": block} if values and not rep["migrated"] else
                  {"range": f"{qtab}!A1", "values": [header] + block})
         out = Path(a.out) if a.out else d / "sheet_write.json"
         save_json(out, write)
@@ -285,7 +305,7 @@ def main():
         hmap = header_map(values[0]) if values else {}
         got = {}
         for row in values[1:]:
-            s = {f: (row[i] if i < len(row) else "") for i, f in hmap.items()}
+            s = {f: (row[i] if i < len(row) else "") for i, f in hmap.items() if f not in LABELS}
             if s.get("link"):
                 got[s["link"].strip()] = {f: norm(f, v) for f, v in s.items()}
         bad = [l for l, e in pend["rows"].items()

@@ -37,7 +37,11 @@ Never edit or move their original in Drive.
    makes between the read and the write is overwritten.
 4. `get_values` again, save it, `sheet_sync.py confirm --data <DATA> --sheet <file>`. If it fails, sync again.
 
-Rules the merge applies: matched by apply link; a cell only the person changed wins, a cell only Claude changed
+Columns: Status, Company, Role, **Apply** and **CV** (short clickable labels), Score, Found, Updated, Source, Note,
+and **Job URL** last (the full link, narrow and clipped). A 1.6.0 sheet with URLs in "Apply link" is migrated on the
+next merge (written from A1; write only the changed columns D, E and K if nothing else changed).
+
+Rules the merge applies: matched by the Job URL (or a URL pasted under Apply in a new row); a cell only the person changed wins, a cell only Claude changed
 wins, and when both changed the person wins (reported as a conflict). An unknown status they typed is reported,
 not taken. Rows they add by hand are tracked (source "pasted"); rows they delete are never added back. Columns
 they add or move are left alone. Values are written as text (a leading apostrophe) so dates and titles don't
