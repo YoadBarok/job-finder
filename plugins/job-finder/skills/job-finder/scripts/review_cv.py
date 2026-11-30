@@ -138,11 +138,17 @@ def review(cv, pdf_text=None, jd=None, keywords=None):
             verbs[first_verb(b)] += 1
     if len(formats) > 1:
         add("WARN", "dates", "month names are written in two styles (Jan vs January)")
+    covered = []  # education, projects etc. with dates fill gaps between jobs
+    for m in DATE_RANGE.finditer(json.dumps(cv.get("sections", []), ensure_ascii=False)):
+        covered.append((months(m.group(1), m.group(2)), 10**9 if m.group(3) else months(m.group(4), m.group(5))))
     for (s1, e1, w1), (s2, e2, w2) in zip(spans, spans[1:]):
         if s2 > s1:
             add("WARN", "order", f"'{w2}' starts after '{w1}': use reverse chronological order")
-        elif 0 < s1 - min(e2, 10**8) > 6:
-            add("TIP", "gap", f"{s1 - e2} months between '{w2}' and '{w1}': be ready to explain, or add a line")
+        elif s1 - min(e2, 10**8) > 6:
+            gap_start, gap_end = min(e2, 10**8), s1
+            if not any(cs <= gap_start + 1 and ce >= gap_end - 1 for cs, ce in covered):
+                add("TIP", "gap", f"{gap_end - gap_start} months between '{w2}' and '{w1}': be ready to explain, "
+                    "or add a line (education, a project, a career break)")
 
     quantified = 0
     for where, label, b in all_bullets:

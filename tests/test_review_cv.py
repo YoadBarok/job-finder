@@ -59,3 +59,13 @@ class ReviewCv(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GapCoveredBySections(unittest.TestCase):
+    def test_dated_education_explains_a_gap(self):
+        cv = json.loads(json.dumps(GOOD))
+        cv["jobs"][1]["meta"] = "Jan 2016 – Feb 2017 (Berlin)"
+        msgs = lambda c: " ".join(i["msg"] for i in review(c)["issues"])
+        self.assertIn("months between", msgs(cv))
+        cv["sections"] = [{"title": "Education", "items": [["Bootcamp", "Full-stack course (Mar 2017 – Feb 2021)"]]}]
+        self.assertNotIn("months between", msgs(cv))
