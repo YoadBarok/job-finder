@@ -32,7 +32,8 @@ Never edit or move their original in Drive.
 1. `get_values` with range `'Jobs'!A:Z`; save the result to a file (large results are saved for you).
 2. `sheet_sync.py merge --data <DATA> --sheet <file>`. It updates tracker.csv and writes `sheet_write.json`
    (`range` + `values`). Report what came from the sheet (e.g. "you marked Acme applied") in one line.
-3. `update_values` with exactly that range and those values. Do steps 1-3 back to back: an edit the person
+3. `update_values` with exactly that range and those values. When only one column changed (e.g. CV links), it's
+   safer to write just that column (e.g. `'Jobs'!E2:E<n>`, `null` for rows to leave alone). Do steps 1-3 back to back: an edit the person
    makes between the read and the write is overwritten.
 4. `get_values` again, save it, `sheet_sync.py confirm --data <DATA> --sheet <file>`. If it fails, sync again.
 
@@ -48,7 +49,7 @@ Always change statuses with track.py first and then sync; never write the tracke
 After building and checking a job's CV PDF (check_cv.py passed), upload it with Drive `create_file`:
 `title` = the file name (`<First> <Last> CV.pdf`, the same for every job; the company goes in the folder name), `parentId` = a subfolder per job named "<Company> - <Role>" (create it in the CVs folder),
 `contentMimeType: "application/pdf"`, `disableConversionToGoogleType: true`, `base64Content` = the PDF in
-base64. Then `sheet_sync.py set-cv --data <DATA> --link <job URL> --url <the file's webViewLink>` and sync.
+base64 (where the app accepts a file reference, `sha256:<hash>:<absolute path>`, use that instead of typing base64). Then `sheet_sync.py set-cv --data <DATA> --link <job URL> --url <the file's webViewLink>` and sync.
 If the upload fails (large files can), say so and leave the CV cell empty; the local PDF is still there.
 Never share, move or trash files in their Drive, and never upload criteria.md, answers.md, notes with
 confidential context, or anything from their other folders.
