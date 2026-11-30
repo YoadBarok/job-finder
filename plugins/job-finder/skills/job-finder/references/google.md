@@ -19,7 +19,8 @@ own Google Drive, private to you."* If they pick Google:
    If they already have a sheet they want to use, take its link instead (the ID is the part after `/d/`).
 2. `sheet_sync.py init --data <DATA> --spreadsheet-id <ID> --url <sheet URL> --folder-id <CVs ID> --folder-url <URL>`
 3. `sheet_sync.py format --data <DATA> --sheet-id 0` → send its `requests` with `update_spreadsheet`
-   (tab named "Jobs", bold frozen header, a status dropdown, column widths).
+   (tab named "Jobs", bold frozen header, a status dropdown, status colors: green for applied, interviewing
+   and offer, blue for cv-ready, red for rejected; column widths).
 4. First sync (below). Give them the sheet link and suggest the Google Sheets app on their phone.
 
 **Base CV from Drive:** in this mode they can paste a Drive link to their current CV instead of attaching it.

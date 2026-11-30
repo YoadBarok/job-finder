@@ -153,6 +153,9 @@ class SheetSync(unittest.TestCase):
         out = json.loads(run(self.d, "format", "--sheet-id", "0").stdout)
         dv = [r for r in out["requests"] if "setDataValidation" in r][0]["setDataValidation"]
         self.assertIn("applied", [v["userEnteredValue"] for v in dv["rule"]["condition"]["values"]])
+        cf = {r["addConditionalFormatRule"]["rule"]["booleanRule"]["condition"]["values"][0]["userEnteredValue"]
+              for r in out["requests"] if "addConditionalFormatRule" in r}
+        self.assertEqual(cf, {"applied", "interviewing", "offer", "cv-ready", "rejected"})
 
     def test_needs_init(self):
         d = Path(tempfile.mkdtemp()); (d / "tracker.csv").write_text(",".join(track.COLS) + "\n")

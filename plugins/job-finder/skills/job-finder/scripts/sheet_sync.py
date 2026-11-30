@@ -33,6 +33,9 @@ COLUMNS = [("Status", "status"), ("Company", "company"), ("Role", "role"), ("App
 HEADER = [h for h, _ in COLUMNS]
 FIELDS = ["status", "company", "role", "link", "cv", "score", "date_found", "updated", "source", "note"]
 LABELS = {"apply": "Apply", "cv": "CV"}
+_rgb = lambda h: {k: round(int(h[i:i + 2], 16) / 255, 3) for k, i in (("red", 1), ("green", 3), ("blue", 5))}
+GREEN, BLUE, RED = (_rgb("#D9EAD3"), _rgb("#274E13")), (_rgb("#CFE2F3"), _rgb("#0C3461")), (_rgb("#F4CCCC"), _rgb("#990000"))
+STATUS_COLORS = {"interviewing": GREEN, "offer": GREEN, "applied": GREEN, "cv-ready": BLUE, "rejected": RED}
 ALIASES = {"link": "link", "url": "link", "job link": "link", "job url": "link", "apply link": "apply",
            "apply": "apply", "cv link": "cv", "cv": "cv", "date found": "date_found", "found": "date_found",
            "notes": "note"}
@@ -272,7 +275,13 @@ def main():
                                             "properties": {"pixelSize": widths[h]}, "fields": "pixelSize"}}
              for i, h in enumerate(HEADER)] + [
             {"repeatCell": {"range": {"sheetId": a.sheet_id, "startRowIndex": 0, "startColumnIndex": n - 1, "endColumnIndex": n},
-                            "cell": {"userEnteredFormat": {"wrapStrategy": "CLIP"}}, "fields": "userEnteredFormat.wrapStrategy"}}]
+                            "cell": {"userEnteredFormat": {"wrapStrategy": "CLIP"}}, "fields": "userEnteredFormat.wrapStrategy"}} + [
+            {"addConditionalFormatRule": {"index": i, "rule": {
+                "ranges": [{"sheetId": a.sheet_id, "startRowIndex": 1, "startColumnIndex": 0, "endColumnIndex": 1}],
+                "booleanRule": {"condition": {"type": "TEXT_EQ", "values": [{"userEnteredValue": s}]},
+                                "format": {"backgroundColor": STATUS_COLORS[s][0],
+                                           "textFormat": {"foregroundColor": STATUS_COLORS[s][1]}}}}}}
+            for i, s in enumerate(STATUS_COLORS)]
         print(json.dumps({"requests": reqs}, indent=1))
         return
 
