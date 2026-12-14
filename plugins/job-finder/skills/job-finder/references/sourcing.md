@@ -107,6 +107,20 @@ out), so the person's account is never involved. It still breaks LinkedIn's term
   `--import` as is (the connector wrapper is understood). Prefer the employer's own apply link when the item has
   one; credit "found via LinkedIn" in notes.md.
 - Never give this or any tool the person's LinkedIn cookies, password or session.
+- **The remote filter misses roles** (learned 2026-12-14): LinkedIn's remote flag (`f_WT=2` / workType) comes
+  from how the employer tagged the listing, not from the text. Cribl's "Sr Software Engineer, Core Platform" says
+  "fully remote" but is not tagged remote, so a remote-filtered search never returned it, while the same company's
+  remote-tagged Staff roles came through. So for every search also run one pass **without** the remote filter and
+  judge remote/hybrid from the posting text.
+- **Expand every strong company** (score >= the threshold, or any role that reached tailoring): list all of its
+  open roles, from its own board (Ashby/Greenhouse/Lever feed or page) or a LinkedIn search with the company name
+  as the keyword and no remote filter, and score each matching title. One keyword search surfaces one posting;
+  the company usually has more.
+- **Depth over one page**: guest search returns 10 per page; read at least 2-3 pages (`start=0,10,20`) per keyword,
+  and several title variants (senior software engineer, senior backend, senior full-stack, product engineer,
+  platform, integrations, Node.js, TypeScript, AI/LLM engineer).
+- **Seniority**: when the person targets Senior, rank a matching Senior role above a Staff one at the same company,
+  and search "Senior"/"Sr" titles explicitly rather than relying on topic keywords that skew to Staff postings.
 
 ## Paid sources and LinkedIn
 Apify or similar: only when criteria.md allows it. Before each run show the tool, price, rating, last update,
