@@ -195,13 +195,11 @@ def review(cv, pdf_text=None, jd=None, keywords=None):
 
     # ---- skills ----
     skills = cv.get("skills", [])
-    items = []
-    for s in skills:
-        txt = s[-1] if isinstance(s, (list, tuple)) else str(s)
-        items += [x.strip(" .").lower() for x in re.split(r"[,;]", txt) if x.strip(" .")]
-    dup = [k for k, n in Counter(items).items() if n > 1]
+    from cv_dups import duplicate_skills, skill_items
+    items = [n for n, _ in skill_items(skills)]
+    dup = duplicate_skills(skills)
     if dup:
-        add("WARN", "skills", "listed twice: " + ", ".join(dup))
+        add("FAIL", "skills", "listed twice (remove the repeats): " + ", ".join(dup))
     if len(items) > 40:
         add("TIP", "skills", f"{len(items)} skills: a long list dilutes the strong ones; keep what the target role uses")
     soft = [s for s in SOFT if any(s in i for i in items)]

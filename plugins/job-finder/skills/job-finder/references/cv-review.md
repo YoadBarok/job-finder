@@ -63,7 +63,8 @@ Truth outranks everything below: never fix a CV by adding something the person d
 **5. Clean**
 - No pronouns, no filler words, no vague intensifiers ("significantly") where a number could go.
 - One spelling convention (UK or US), one date style, one bullet style, consistent punctuation and capitals.
-- Skills: grouped, no duplicates, no soft skills, nothing they couldn't discuss in an interview.
+- Skills: grouped, each skill exactly once (review_cv.py and check_cv.py FAIL on a repeat, also inside
+  parentheses), no soft skills, nothing they couldn't discuss in an interview.
 - Contact: email, phone, city/country, LinkedIn as plain text. No photo, age, birth date, marital status or full
   address unless their region expects it (DACH sometimes expects a photo: ask).
 - Fits the page it was meant to (one page if the base is one page) without shrinking text.

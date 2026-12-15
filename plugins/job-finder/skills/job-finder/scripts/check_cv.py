@@ -3,7 +3,7 @@
 
   python3 scripts/check_cv.py "jobs/<folder>/<Name> CV.pdf" --data DATA [--keywords "MCP,policy,Go"]
 
-Checks: file name, 1 page, zero hyperlinks (PDF + DOCX), forbidden employer-internal terms
+Checks: file name, 1 page, zero hyperlinks (PDF + DOCX), no skill listed twice, forbidden employer-internal terms
 (DATA/forbidden_terms.txt, one per line), text extracts in reading order (ATS), length vs base,
 keyword coverage. Exit code 1 if a hard rule fails.
 """
@@ -60,6 +60,13 @@ def main():
         notes.append("no .docx next to the PDF")
 
     text = pdf_text(pdf); low = text.lower()
+    from cv_dups import duplicate_skills, skills_section
+    sk = skills_section(text)
+    if not sk:
+        notes.append("no SKILLS section found - duplicate skills not checked")
+    else:
+        dup = duplicate_skills(sk)
+        if dup: fails.append("skills listed twice (remove the repeats): " + ", ".join(dup))
     basecv = data / "base" / "cv.base.json"
     if not basecv.exists() or "ALEX EXAMPLE" in basecv.read_text():
         fails.append("no approved base CV (base/cv.base.json missing or still the template) - run /setup")
