@@ -1,5 +1,26 @@
 # Sourcing, eligibility and scoring
 
+## Job-alert emails (mail connector, optional, read-only)
+Job sites already email the person matches (Indeed, We Work Remotely, Himalayas, LinkedIn job alerts, Glassdoor,
+Welcome to the Jungle...). With a mail connector (e.g. Gmail), read them every round before the other sources:
+- **Setup, once, with the person's yes**: search the last ~30 days for job-alert senders, show the list, and after
+  they confirm create a "Job digests" label and label the existing digests. If the connector can't create filters,
+  give them the search string to turn into a filter on the web (Gmail's phone app can't make filters). Record the
+  senders in criteria.md (or the playbook) so later rounds don't re-ask. Leave out promos from tool vendors.
+- **Every round**: search `(label:"Job digests" OR from:(<senders>)) newer_than:<days since last round + 1>d`
+  (the sender clause covers mail that arrived before a filter existed), read each thread, and pull out every
+  job: title, company, location, pay if shown, link. Single-job alerts (Indeed "match" mails) carry title and
+  company in the subject; multi-job digests list them in the body; newsletters (We Work Remotely) mostly link
+  categories, so only take the named jobs.
+- **Links are tracking redirects** (cts.indeed.com, awstrack.me...). Don't fetch them: they can log the click and
+  carry the person's id. Take the real target where the redirect shows it (Himalayas puts it URL-encoded inside),
+  else find the posting on the employer's own board or a LinkedIn guest search by company + title.
+- **Dedupe** each job against the tracker by company (the tracker gets re-sorted; match company, then title), then
+  gate and score it like any other job; note "via <site> alert" as the source. Drop titles that clearly miss
+  (wrong stack, junior, non-engineering) without opening them, but list them in one line so nothing is silent.
+- **Expand** a strong company from an alert the same way as any other (all its open roles).
+- Never send, reply to, archive, delete or unsubscribe from anything; labelling is the only write.
+
 ## Free public job boards (no login, no scraping)
 Companies' career pages use these public JSON feeds; poll_boards.py reads them for every company in
 `companies.json` (data folder first, else config/companies.json):
