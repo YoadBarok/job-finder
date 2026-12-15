@@ -44,7 +44,8 @@ reference guides in `references/`. Read a reference file only when you reach tha
 ## 1. Find jobs
 
 Cheapest and safest sources first. Details, eligibility groups and scoring: `references/sourcing.md`.
-1. Job links or job-alert emails the person pastes.
+1. Job links or job-alert emails the person pastes, and, with a mail connector, the job-alert digests in their
+   inbox from the last few days (read-only; `references/sourcing.md` "Job-alert emails").
 2. **Discover employers** (every search round, not only at setup): web-search each target title on the
    employers' own job-board sites, e.g. `site:jobs.ashbyhq.com "Creative Director"`, `site:job-boards.greenhouse.io
    "QA Engineer" Berlin`, `site:jobs.lever.co "Product Designer" remote` (more patterns in `references/sourcing.md`),
