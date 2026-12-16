@@ -20,7 +20,7 @@ python3 SCRIPTS/review_cv.py cv.json --pdf "<Name> CV.pdf" [--jd posting.txt] --
 - **Substance checks** (WARN): self-praise in the profile, a profile with no number-backed result, corporate
   filler, category labels instead of named work, a first bullet with no result, bullets with no "what
   changed", fewer than 3 of 6 seniority signals (cross-team, org-wide, design/RFC, ownership, leading/review,
-  trade-off decisions), more than 6 bullets in the latest role.
+  trade-off decisions), more than 7 bullets in the latest role.
 - check_cv.py must also print OK (1 page, no links, forbidden terms, file name, duplicate skills).
 
 ## Half 2: the cold read (score it, write it in notes.md)
@@ -47,5 +47,5 @@ Write in notes.md under `## CV review`: gate score, the six scores, the total, v
 - **Use the third-party evidence.** A manager's recommendation or performance review often holds the best
   stories (took over a risky release, checked every production database after an incident). Save it as a
   fact file, use its facts in plain words, and pass it to `--facts`.
-- **Cut to the best 4-6 bullets** for the latest role; old roles get 1-2.
+- **Cut to the best 4-7 bullets** for the latest role; old roles get 1-2.
 - **Missing number → ask**, never estimate.

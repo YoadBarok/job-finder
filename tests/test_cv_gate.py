@@ -112,8 +112,8 @@ class Gate(unittest.TestCase):
 
     def test_too_many_bullets_in_latest_role(self):
         cv = json.loads(json.dumps(PROVEN))
-        cv["jobs"][0]["bullets"] += [["Extra", "Shipped a refund flow used by every customer."]] * 3
-        self.assertIn("keep the best 4-6", msgs(review(cv)))
+        cv["jobs"][0]["bullets"] += [["Extra", "Shipped a refund flow used by every customer."]] * 4
+        self.assertIn("keep the best 4-7", msgs(review(cv)))
 
     def test_cli_gate_exit_codes(self):
         with tempfile.TemporaryDirectory() as d:

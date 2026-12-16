@@ -255,8 +255,8 @@ def review(cv, pdf_text=None, jd=None, keywords=None, facts=None, rules=None):
         if lb_ and not (METRIC.search(lb_[0][1]) or OUTCOME.search(lb_[0][1])):
             add("WARN", lead.get("title", "?")[:40], "the first bullet of the most recent role has no result: lead "
                 "with your strongest shipped outcome, it's the one bullet everyone reads")
-        if len(lb_) > 6:
-            add("WARN", lead.get("title", "?")[:40], f"{len(lb_)} bullets: keep the best 4-6; every extra one dilutes "
+        if len(lb_) > 7:
+            add("WARN", lead.get("title", "?")[:40], f"{len(lb_)} bullets: keep the best 4-7; every extra one dilutes "
                 "the strong ones")
         no_result = [b for _, b in lb_ if not OUTCOME.search(b)]
         if lb_ and len(no_result) * 3 > len(lb_):
