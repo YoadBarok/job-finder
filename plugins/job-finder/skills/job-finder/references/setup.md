@@ -59,7 +59,8 @@ show file names. Never write "TBD" and move on: the readiness check treats it as
 
 Translate (3) into search.json: `titleRequireAny` (patterns a title must contain, e.g. "designer", "qa|quality|test",
 "product owner|product manager"), `titleInclude` (strong-fit words), `titleExclude`, `strongKeywords` (domain
-words), `stackKeywords` (tools). Set `homeCountry`, `homeUtcOffset`, `authorized`, `contractorOK`, `workplaces`
+words), `stackKeywords` (tools), `boostKeywords` (their strongest areas, +5 each, max +15), `boostSignals`
+(company kinds they do best at, +5), `swStart` ("YYYY-MM" of their first role in this field, for years gates). Set `homeCountry`, `homeUtcOffset`, `authorized`, `contractorOK`, `workplaces`
 (any of "remote", "hybrid", "onsite") and `commuteCities`.
 
 **Companies:** the starter list in `config/companies.json` is mostly tech companies, which also hire designers,

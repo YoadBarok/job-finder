@@ -53,6 +53,8 @@ CORPORATE = ["mission-critical", "high-stakes", "high-pressure", "executing", "s
              "drove development", "lifecycle management", "scalable data retrieval", "accelerate", "empowered",
              "best practices", "cross-functional synergy", "operational excellence", "end-to-end solutions",
              "value-add", "orchestrated", "championed", "revolutionized", "pioneered"]
+# A function or method name in prose: trackEvent(payload), user.save()
+CODE_ID = re.compile(r"\b[A-Za-z_]\w*(?:\.\w+)*\((?:[\w., ]*)\)")
 # A label made only of these words names a category, not the work ("Core Product Engineering").
 ABSTRACT = set("""api apis architecture architectural core cost cost-optimized data delivery design engineering feature
 features frontend backend full-stack governance high-stakes infrastructure insights leadership legacy lifecycle
@@ -281,6 +283,21 @@ def review(cv, pdf_text=None, jd=None, keywords=None, facts=None, rules=None):
         if unknown:
             add("FAIL", "facts", f"numbers not found in the base CV or confirmed facts: {', '.join(unknown)}. "
                 "Use only figures the person gave; ask for the rest")
+
+    # ---- code identifiers: a reader sees implementation detail, not impact ----
+    code = sorted({m.group(0) for _, _, b in all_bullets for m in CODE_ID.finditer(b)} |
+                  {m.group(0) for m in CODE_ID.finditer(prof)})
+    if code:
+        add("WARN", "wording", "code identifiers on the CV: " + ", ".join(code[:4]) + ". Say what it did for the "
+            "product or the team instead (\"any team logs an event with one call\")")
+
+    # ---- the person's own style choices ----
+    style = (rules or {}).get("style", {})
+    if style.get("bulletLabels") is False:
+        labelled = [label for _, label, _ in all_bullets if label]
+        if labelled:
+            add("WARN", "labels", f"{len(labelled)} bullets start with a bold label ('{labelled[0]}'), and this person "
+                "chose no labels: open each bullet with a verb and the named work instead")
 
     # ---- the person's own rules (forbidden claims) ----
     for r in (rules or {}).get("forbid", []):

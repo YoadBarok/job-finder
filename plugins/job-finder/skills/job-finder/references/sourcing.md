@@ -104,6 +104,14 @@ still works may be closed), not a repost, group A/B as allowed, published pay no
 shown → keep and flag), titles and must-haves per criteria.md.
 Score 0–100: must-haves met / partly / missing; how central their strongest experience is; seniority fit;
 pay; group; freshness. Give the reasons. Deliver only jobs at or above their threshold.
+- **Years flag.** Knockout questions and quick screens can reject on a hard "N+ years" line whatever the real
+  scope. With `swStart` ("YYYY-MM", their first role in this field) in search.json, poll_boards reads the
+  posting's hard years requirement ("nice to have" lines don't count) and, when it's above their years, adds a
+  flag to the reasons and `years_required` to the job. It never lowers the score or drops the job: the list is
+  usually short already. Show the flag, and in the CV and outreach note lead with scope and owned outcomes.
+- **Their unfair advantages.** `boostKeywords` (the areas where they are strongest, e.g. "payments" and
+  "developer platform" for an engineer, "design systems" for a designer, "test automation" for QA) add 5 points each, at most 15, so keywords alone can't carry a weak
+  fit. `boostSignals` (e.g. "series a", "ai-native", "product-led") add 5 once.
 
 ## LinkedIn via Apify (optional, paid, no login)
 LinkedIn has the most listings, but its terms forbid automated access, and automating the person's account
