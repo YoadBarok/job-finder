@@ -42,6 +42,8 @@ show file names. Never write "TBD" and move on: the readiness check treats it as
    me junior"). A4 or US Letter.
 7. **Confidential names:** internal names from their employers (project codenames, internal tools, ticket
    prefixes) that must never appear → `forbidden_terms.txt`. Fine if there are none.
+   Claims they never want on a CV (an unreleased feature, a title they didn't hold, a years count) →
+   `cv_rules.json` (shape in cv-rubric.md). Fine if there are none.
 8. **Form answers** → `apply_profile.json`: email, phone, LinkedIn, portfolio/GitHub/website, work
    authorization answers, notice period. Also start `answers.md` (the answer bank, from `templates/answers.md`)
    with what you just learned: work authorization, location and employment type, availability, how they want to

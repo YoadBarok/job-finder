@@ -24,3 +24,5 @@
   ATS text order).
   Look at the rendered page. Keyword gaps it lists are gaps, not instructions to add words.
 - **Expert review:** every CV passes cv-review.md (review_cv.py plus the checklist) before it's saved as ready.
+- **Quality gate:** no CV is handed over below the bar in `cv-rubric.md` (GATE PASS + cold read 10/12). The
+  person's forbidden claims live in `DATA/cv_rules.json`; every number must trace to a `--facts` file.
