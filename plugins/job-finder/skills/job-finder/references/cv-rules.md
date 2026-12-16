@@ -15,8 +15,14 @@
 - **No hyperlinks** anywhere; contact details are plain text. File name `<First> <Last> CV.pdf`.
 - **Confidentiality:** nothing from `forbidden_terms.txt`; no employer-internal names, ticket IDs or codenames.
   Public product names, open standards and common tools are fine.
+- **Skills once:** every skill appears in exactly one Skills group, also inside parentheses ("caching (Redis)"
+  plus "Redis" is a repeat). When tailoring adds or regroups a line, remove the moved items from their old group.
+  Never call a repeat harmless: it's a FAIL in check_cv.py and review_cv.py.
 - **Voice:** outcome-first, specific, no filler. Match the field: designers show process and impact, QA shows
   quality outcomes and automation, product people show decisions and results.
-- **Checks:** check_cv.py must print OK (1 page, no links, no forbidden terms, not template, ATS text order).
+- **Checks:** check_cv.py must print OK (1 page, no links, no skill listed twice, no forbidden terms, not template,
+  ATS text order).
   Look at the rendered page. Keyword gaps it lists are gaps, not instructions to add words.
 - **Expert review:** every CV passes cv-review.md (review_cv.py plus the checklist) before it's saved as ready.
+- **Quality gate:** no CV is handed over below the bar in `cv-rubric.md` (GATE PASS + cold read 10/12). The
+  person's forbidden claims live in `DATA/cv_rules.json`; every number must trace to a `--facts` file.

@@ -1,12 +1,19 @@
 #!/usr/bin/env python3
 """Measurable part of the CV review (references/cv-review.md). Claude does the expert read on top of this.
 
-  python3 scripts/review_cv.py <cv.json> [--pdf "<Name> CV.pdf"] [--jd job.txt] [--keywords "a,b,c"] [--json]
+  python3 scripts/review_cv.py <cv.json> [--pdf "<Name> CV.pdf"] [--jd job.txt] [--keywords "a,b,c"]
+                              [--facts base/cv.base.json criteria.md ...] [--rules cv_rules.json]
+                              [--gate [--min-score 85]] [--json]
 
 Looks at the CV the way an ATS and a recruiter do: parsing (text order, odd characters, contact details up
 top), structure (dates, order, gaps), bullets (verbs, numbers, length, repetition), wording (filler, buzzwords,
-pronouns, mixed spelling) and, with a job description, keyword and title match. Prints a score out of 100,
-the issues (FAIL blocks saving, WARN should be fixed, TIP is a judgment call) and exits 1 on any FAIL.
+pronouns, mixed spelling), substance (does the page prove calibre or only describe it: self-praise in the
+profile, corporate filler, category labels, bullets with no result, missing seniority evidence, a weak first
+bullet) and, with a job description, keyword and title match. With --facts, every number on the CV must appear
+in one of those files (catches invented figures). With --rules (default DATA/cv_rules.json), the person's own
+forbidden claims FAIL. Prints a score out of 100, the issues (FAIL blocks saving, WARN should be fixed, TIP is a
+judgment call) and exits 1 on any FAIL. --gate also exits 1 below --min-score (default 85): the quality gate
+every CV passes before hand-off (references/cv-rubric.md).
 
 It never decides what is true. A missing number is a question for the person, never something to make up.
 """
@@ -35,6 +42,36 @@ DATE_RANGE = re.compile(rf"(?i)\b({MONTHS})[a-z]*\.? (\d{{4}})\s*[–—-]\s*(?:
 METRIC = re.compile(r"(\d|%|\bx\d|\bzero\b|\bhalf\b|\bdoubled?\b|\btripled?\b|\bone\b|\btwo\b|\bthree\b|\bfour\b|\bfive\b|\bten\b)", re.I)
 ODD = re.compile(r"[←-⇿☀-➿⬀-⯿-\U0001F000-\U0001FAFF■-◿]")
 MON = {m: i for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
+
+# ---- substance: what separates "describes a strong engineer" from "proves one" ----
+# Self-description in the profile: a reader can't verify it, so it's skipped.
+SELF_PRAISE = ["product-minded", "bridging", "dedicated", "dynamic", "motivated", "proven", "seasoned", "skilled",
+               "talented", "expert in", "strong background", "extensive experience", "deep expertise",
+               "track record", "measurable business impact", "value-driven", "customer-obsessed"]
+# Consultant wording that inflates without informing; reviewers read it as padding or as hiding a small role.
+CORPORATE = ["mission-critical", "high-stakes", "high-pressure", "executing", "spearheaded", "slashing", "slashed",
+             "drove development", "lifecycle management", "scalable data retrieval", "accelerate", "empowered",
+             "best practices", "cross-functional synergy", "operational excellence", "end-to-end solutions",
+             "value-add", "orchestrated", "championed", "revolutionized", "pioneered"]
+# A label made only of these words names a category, not the work ("Core Product Engineering").
+ABSTRACT = set("""api apis architecture architectural core cost cost-optimized data delivery design engineering feature
+features frontend backend full-stack governance high-stakes infrastructure insights leadership legacy lifecycle
+management modeling operational optimization optimized performance platform product reliability risk scalability
+system systems technical telemetry and & of the cache development quality strategy solutions excellence
+initiatives impact innovation""".split())
+# Evidence of a result: a number, or a word that says what changed.
+OUTCOME = re.compile(r"(\d|\bzero\b|\bshipped\b|\blaunched\b|\blive\b|\breleased\b|\bcut\b|\breduc|\bdropp|"
+                     r"\bdecreas|\bincreas|\bgrew\b|\brose\b|\bdoubl|\bsaved?\b|\badopted\b|\bunblock|\bso that\b|"
+                     r"\bletting\b|\binstead of\b|\bwithout\b|\bno customer\b|\bconfirm|\bprevent|\bremov|\bretir|"
+                     r"\bdecommission|\bmigrat)", re.I)
+# Seniority evidence: scope beyond one ticket.
+SCOPE = {"cross-team": r"cross-team|across teams|several teams|multiple teams|\d+ teams|other teams",
+         "org-wide": r"company-wide|org-wide|engineering org|whole company|organi[sz]ation-wide",
+         "design": r"\brfc\b|design doc|technical design|architect",
+         "ownership": r"\bowned\b|\bowner\b|sole owner|took over|took ownership|inherited",
+         "leading": r"\bled\b|\bleading\b|mentor|coach|code review|reviewed",
+         "decision": r"chose|instead of|trade-?off|proof of concept|\bpoc\b|decided"}
+NUM = re.compile(r"(?<![\w.])~?(\d+(?:[.,]\d+)?)\s*(%|k\b|m\b|ms\b|s\b|x\b)?", re.I)
 
 
 def bullets_of(job):
@@ -73,7 +110,8 @@ def present(term, low):
     return re.search(rf"(?<![a-z0-9]){t}(?:s|es)?(?![a-z0-9])", low) is not None
 
 
-def review(cv, pdf_text=None, jd=None, keywords=None):
+def review(cv, pdf_text=None, jd=None, keywords=None, facts=None, rules=None):
+    """facts: text of the files every number must come from; rules: {"forbid": [{"pattern", "why", "field"?}]}."""
     issues = []
     add = lambda level, where, msg: issues.append({"level": level, "where": where, "msg": msg})
     all_text = json.dumps(cv, ensure_ascii=False)
@@ -114,7 +152,7 @@ def review(cv, pdf_text=None, jd=None, keywords=None):
     if pw > 70:
         add("WARN", "profile", f"{pw} words: keep it to 2-3 lines (40-60 words); it's read in seconds")
     if pw and not METRIC.search(prof):
-        add("TIP", "profile", "no concrete anchor (years of experience, scale, a result): one true number makes it stick")
+        add("TIP", "profile", "no concrete anchor (scale, adoption, a result): one true number makes it stick")
 
     # ---- experience ----
     jobs = cv.get("jobs", [])
@@ -193,15 +231,71 @@ def review(cv, pdf_text=None, jd=None, keywords=None):
         if n >= 4 and w not in {"engineering", "software", "engineer", "product", "platform", "service", "services"}:
             add("TIP", "wording", f"'{w}' appears {n} times")
 
+    # ---- substance ----
+    proof_text = " ".join([prof] + [b for _, _, b in all_bullets])
+    praise = [w for w in SELF_PRAISE if present(w, prof.lower())]
+    if praise:
+        add("WARN", "profile", f"describes instead of proves ({', '.join(praise)}): replace with what you shipped "
+            "and how big it was; a recruiter can't check an adjective")
+    if pw and not (METRIC.search(prof) and OUTCOME.search(prof)):
+        add("WARN", "profile", "no proof in the profile: name your strongest shipped result with a real number "
+            "(scale, adoption, % change) so the 7-second scan has something to remember")
+    corp = [w for w in CORPORATE if present(w, proof_text.lower())]
+    if corp:
+        add("WARN", "wording", f"corporate filler ({', '.join(corp)}): say plainly what you did and what changed")
+    vague_labels = [label for _, label, _ in all_bullets
+                    if label and all(w in ABSTRACT for w in re.split(r"[\s,()]+", label.lower()) if w)]
+    if len(vague_labels) >= 2:
+        add("WARN", "labels", f"{len(vague_labels)} bullet labels name a category, not the work: "
+            + "; ".join(f"'{l}'" for l in vague_labels[:6]) + ". The labels are what a 7-second scan reads: name "
+            "the thing you built or its result (e.g. 'Checkout rebuild, shipped', 'DB calls -90%')")
+    if jobs:
+        lead = jobs[0]
+        lb_ = list(bullets_of(lead))
+        if lb_ and not (METRIC.search(lb_[0][1]) or OUTCOME.search(lb_[0][1])):
+            add("WARN", lead.get("title", "?")[:40], "the first bullet of the most recent role has no result: lead "
+                "with your strongest shipped outcome, it's the one bullet everyone reads")
+        if len(lb_) > 7:
+            add("WARN", lead.get("title", "?")[:40], f"{len(lb_)} bullets: keep the best 4-7; every extra one dilutes "
+                "the strong ones")
+        no_result = [b for _, b in lb_ if not OUTCOME.search(b)]
+        if lb_ and len(no_result) * 3 > len(lb_):
+            add("WARN", lead.get("title", "?")[:40], f"{len(no_result)} of {len(lb_)} bullets say what you did but "
+                "not what changed: add the result (shipped, cut X, adopted by N, so that ...) - \""
+                + no_result[0][:60] + "...\"")
+        lead_text = " ".join([prof] + [b for _, b in lb_]).lower()
+        scope = [k for k, rx in SCOPE.items() if re.search(rx, lead_text)]
+        if len(scope) < 3:
+            add("WARN", "seniority", f"the latest role shows only {len(scope)} of 6 seniority signals "
+                f"({', '.join(scope) or 'none'}); senior readers look for cross-team scope, org-wide reach, design "
+                "docs, ownership, leading/reviewing and trade-off decisions")
+
+    # ---- provenance: every number must come from the person's records ----
+    if facts is not None:
+        fact_nums = {m.group(1).replace(",", ".") for m in NUM.finditer(facts)}
+        cv_text = " ".join([head, prof] + [b for _, _, b in all_bullets] +
+                           [" ".join(x) if isinstance(x, list) else str(x) for x in cv.get("skills", [])])
+        unknown = sorted({m.group(0).strip() for m in NUM.finditer(cv_text)
+                          if m.group(1).replace(",", ".") not in fact_nums
+                          and not re.fullmatch(r"(19|20)\d\d", m.group(1))})
+        if unknown:
+            add("FAIL", "facts", f"numbers not found in the base CV or confirmed facts: {', '.join(unknown)}. "
+                "Use only figures the person gave; ask for the rest")
+
+    # ---- the person's own rules (forbidden claims) ----
+    for r in (rules or {}).get("forbid", []):
+        where_text = str(cv.get(r["field"], "")) if r.get("field") else all_text
+        m = re.search(r["pattern"], where_text, re.I)
+        if m:
+            add("FAIL", "rules", f"'{m.group(0)}': {r.get('why', 'forbidden by cv_rules.json')}")
+
     # ---- skills ----
     skills = cv.get("skills", [])
-    items = []
-    for s in skills:
-        txt = s[-1] if isinstance(s, (list, tuple)) else str(s)
-        items += [x.strip(" .").lower() for x in re.split(r"[,;]", txt) if x.strip(" .")]
-    dup = [k for k, n in Counter(items).items() if n > 1]
+    from cv_dups import duplicate_skills, skill_items
+    items = [n for n, _ in skill_items(skills)]
+    dup = duplicate_skills(skills)
     if dup:
-        add("WARN", "skills", "listed twice: " + ", ".join(dup))
+        add("FAIL", "skills", "listed twice (remove the repeats): " + ", ".join(dup))
     if len(items) > 40:
         add("TIP", "skills", f"{len(items)} skills: a long list dilutes the strong ones; keep what the target role uses")
     soft = [s for s in SOFT if any(s in i for i in items)]
@@ -240,6 +334,11 @@ def review(cv, pdf_text=None, jd=None, keywords=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cv"); ap.add_argument("--pdf"); ap.add_argument("--jd"); ap.add_argument("--keywords", default="")
+    ap.add_argument("--facts", nargs="*", help="files every number on the CV must come from (base CV, criteria.md)")
+    ap.add_argument("--rules", help="the person's forbidden claims (default: DATA/cv_rules.json if it exists)")
+    ap.add_argument("--data", default=None, help="data folder for the default --rules")
+    ap.add_argument("--gate", action="store_true", help="also fail below --min-score")
+    ap.add_argument("--min-score", type=int, default=85)
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
     cv = json.loads(Path(a.cv).read_text())
@@ -250,7 +349,18 @@ def main():
         except (FileNotFoundError, subprocess.CalledProcessError):
             text = None
     jd = Path(a.jd).read_text() if a.jd else None
-    r = review(cv, text, jd, a.keywords.split(",") if a.keywords else None)
+    facts = "\n".join(Path(f).read_text() for f in a.facts) if a.facts else None
+    rules_path = Path(a.rules) if a.rules else None
+    if rules_path is None:
+        try:
+            from jf_config import data_dir
+            rules_path = data_dir(a.data) / "cv_rules.json"
+        except Exception:  # noqa: BLE001 - rules are optional
+            rules_path = None
+    rules = json.loads(rules_path.read_text()) if rules_path and rules_path.exists() else None
+    r = review(cv, text, jd, a.keywords.split(",") if a.keywords else None, facts, rules)
+    gate_ok = not r["fails"] and r["score"] >= a.min_score
+    r["gate"] = {"minScore": a.min_score, "pass": gate_ok}
     if a.json:
         print(json.dumps(r, indent=1, ensure_ascii=False))
     else:
@@ -260,8 +370,10 @@ def main():
         print(f"\nbullets with a number: {s['quantified']}/{s['bullets']} | profile {s['profileWords']} words | "
               f"{s['skills']} skills" + (f" | keyword coverage {r['match']['coverage']}%" if r["match"] else ""))
         print(f"score {r['score']}/100 - " + ("blocked: fix every FAIL" if r["fails"] else
-                                              "ready for the expert read" if r["score"] >= 80 else "needs work"))
-    return 1 if r["fails"] else 0
+                                              "ready for the expert read" if r["score"] >= a.min_score else "needs work"))
+        if a.gate:
+            print(f"GATE {'PASS' if gate_ok else 'BLOCKED'} (min {a.min_score}, no FAIL)")
+    return 1 if r["fails"] or (a.gate and not gate_ok) else 0
 
 
 if __name__ == "__main__":

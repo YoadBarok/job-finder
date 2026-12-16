@@ -11,8 +11,9 @@ Truth outranks everything below: never fix a CV by adding something the person d
   For the base CV, propose changes and apply only the ones they approve: it's their document.
 
 ## Steps
-1. `python3 SCRIPTS/review_cv.py <cv.json> --pdf "<Name> CV.pdf" [--jd <posting.txt>] [--keywords "..."]`.
-   Save the posting text to the job folder as `posting.txt` and pass it. FAIL blocks saving.
+1. `python3 SCRIPTS/review_cv.py <cv.json> --pdf "<Name> CV.pdf" [--jd <posting.txt>] --gate --facts
+   DATA/base/cv.base.json DATA/criteria.md [other fact files]` (the gate in `cv-rubric.md`). Save the posting
+   text to the job folder as `posting.txt` and pass it. FAIL or GATE BLOCKED blocks saving.
 2. Look at the rendered page (pdftoppm, then view the image): what a human sees in the first 7 seconds.
 3. Go through the checklist below. Write the result in notes.md under `## CV review`: score, verdict, what you
    fixed, what's left and why.
@@ -20,7 +21,8 @@ Truth outranks everything below: never fix a CV by adding something the person d
    have), rebuild, re-run check_cv.py and review_cv.py. At most three rounds.
 5. **Needs a fact you don't have** (a number, scale, team size, outcome): ask the person, in one short list,
    and record answers in Confirmed facts. Never estimate a number, never write "~X%" unless they gave it.
-6. **Verdict:** `ready` only when there's no FAIL, no open WARN you could fix, and the checklist has no "no".
+6. **Verdict:** `ready` only when the gate prints GATE PASS, the cold read in `cv-rubric.md` scores 10+ of 12
+   with no 0, there's no open WARN you could fix, and the checklist has no "no".
    Otherwise `needs your input` with the questions. Only a `ready` CV (or one the person explicitly accepts as
    is) is tracked as cv-ready, uploaded to Drive or put in an apply kit.
 
@@ -63,7 +65,8 @@ Truth outranks everything below: never fix a CV by adding something the person d
 **5. Clean**
 - No pronouns, no filler words, no vague intensifiers ("significantly") where a number could go.
 - One spelling convention (UK or US), one date style, one bullet style, consistent punctuation and capitals.
-- Skills: grouped, no duplicates, no soft skills, nothing they couldn't discuss in an interview.
+- Skills: grouped, each skill exactly once (review_cv.py and check_cv.py FAIL on a repeat, also inside
+  parentheses), no soft skills, nothing they couldn't discuss in an interview.
 - Contact: email, phone, city/country, LinkedIn as plain text. No photo, age, birth date, marital status or full
   address unless their region expects it (DACH sometimes expects a photo: ask).
 - Fits the page it was meant to (one page if the base is one page) without shrinking text.

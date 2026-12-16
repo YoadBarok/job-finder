@@ -51,7 +51,8 @@ turn into numbers or formulas; the score stays a number.
 Always change statuses with track.py first and then sync; never write the tracker or the sheet by hand.
 
 ## CVs in Drive
-After building and checking a job's CV PDF (check_cv.py passed), upload it with Drive `create_file`:
+After building and checking a job's CV PDF (check_cv.py passed; if the CV was made another way, such as a Google
+Doc built from HTML, export its PDF and run check_cv.py on that before anything is uploaded or shown), upload it with Drive `create_file`:
 `title` = the file name (`<First> <Last> CV.pdf`, the same for every job; the company goes in the folder name), `parentId` = a subfolder per job named "<Company> - <Role>" (create it in the CVs folder),
 `contentMimeType: "application/pdf"`, `disableConversionToGoogleType: true`, `base64Content` = the PDF in
 base64 (where the app accepts a file reference, `sha256:<hash>:<absolute path>`, use that instead of typing base64). Then `sheet_sync.py set-cv --data <DATA> --link <job URL> --url <the file's webViewLink>` and sync.
