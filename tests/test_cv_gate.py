@@ -8,7 +8,7 @@ SCRIPTS = Path(__file__).resolve().parent.parent / "plugins/job-finder/skills/jo
 sys.path.insert(0, str(SCRIPTS))
 from review_cv import review  # noqa: E402
 
-CONTACT = [{"t": "Lisbon"}, {"t": "+351 555 0100"}, {"t": "sam@example.com"}, {"t": "linkedin.com/in/samcosta"}]
+CONTACT = [{"t": "Lisbon"}, {"t": "030 555 0100"}, {"t": "sam@example.com"}, {"t": "linkedin.com/in/samcosta"}]
 
 # What the person's records say (base CV notes, confirmed facts, a manager's recommendation).
 FACTS = """Sam designed the billing ledger service, RFC reviewed by the engineering org, live for all customers.
