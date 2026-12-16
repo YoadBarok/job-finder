@@ -7,7 +7,8 @@ Creates in the folder:
   Apply.webloc  double-click on macOS -> opens the application form
   Apply.url     the same for Windows
   APPLY.md      the 3-step checklist + copy-paste answers for common form fields
-                (taken from DATA/apply_profile.json) + the cover note from notes.md
+                (taken from DATA/apply_profile.json) + the cover note and the outreach note
+                from notes.md
 
 The apply URL is derived from the job URL when not given:
   Ashby      .../<id>            -> .../<id>/application
@@ -31,10 +32,10 @@ def derive_apply_url(job_url: str) -> str:
     return job_url
 
 
-def cover_note(notes: Path) -> str:
+def cover_note(notes: Path, heading: str = "Cover note draft") -> str:
     if not notes.exists():
         return ""
-    m = re.search(r"## Cover note draft[^\n]*\n+(.*?)(?:\n## |\Z)", notes.read_text(), re.S)
+    m = re.search(rf"## {re.escape(heading)}[^\n]*\n+(.*?)(?:\n## |\Z)", notes.read_text(), re.S)
     if not m:
         return ""
     return "\n".join(l[2:] if l.startswith("> ") else l for l in m.group(1).strip().splitlines()).strip()
@@ -76,6 +77,10 @@ def main():
     note = cover_note(folder / "notes.md")
     if note:
         lines += ["## Cover note (edit before pasting)", "", note, ""]
+    outreach = cover_note(folder / "notes.md", "Outreach note")
+    if outreach:
+        lines += ["## Outreach note (you send it: hiring manager or engineering lead, LinkedIn or email)", "",
+                  outreach, ""]
     lines += ["_Fields you fill yourself: legal name, mailing address, salary expectation, anything you're unsure of._"]
     (folder / "APPLY.md").write_text("\n".join(lines) + "\n")
     print(f"apply kit written: {folder}  ->  {apply_url}")

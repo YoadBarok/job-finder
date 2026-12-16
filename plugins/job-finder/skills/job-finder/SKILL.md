@@ -105,12 +105,16 @@ uploaded or put in an apply kit. Record the review in notes.md.
 
 `notes.md` in the job folder: the job link first (and "Found via <feed>: <source_url>" for feed jobs), then score and group with the reasons, a table of
 requirement / met · partly · gap / evidence, what changed compared with the base CV, "Needs your
-confirmation", red flags (location, work permit, time zone, pay, seniority, posting age), and a short cover
-note. Group B also gets a short recruiter note **for them to send**.
+confirmation", red flags (location, work permit, time zone, pay, seniority, posting age), a short cover
+note, and an `## Outreach note`: three sentences **for them to send** to the hiring manager or engineering lead
+(LinkedIn or email), because a direct contact beats the resume pile. Sentence 1: the role and why it fits them;
+2: their one most relevant proven result; 3: a short ask for a chat. Name who to send it to when the posting or
+company page shows it, else say how to find them. Never send it yourself. Group B's note also says where they
+are and that they work as a contractor or via an employer of record.
 
 Then `python3 SCRIPTS/apply_kit.py "<folder>" --data <DATA> --job-url <posting URL> [--extra "<item>"]`.
 It creates **Apply.webloc** (Mac: double-click opens the application form), **Apply.url** (Windows) and
-**APPLY.md** (three steps, copy-paste form answers, cover note). Put deadlines, referrals, required
+**APPLY.md** (three steps, copy-paste form answers, cover note, outreach note). Put deadlines, referrals, required
 attachments and per-company application limits in `--extra`.
 
 **Form questions** (text boxes, multiple choice, salary, "why us"): first read `<DATA>/answers.md`, the person's

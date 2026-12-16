@@ -503,6 +503,20 @@ def score(job, s) -> tuple[int, list[str]]:
         pts += 5; why.append(f"pay: {job['salary']}")
     if job["age_days"] is not None and job["age_days"] <= 7:
         pts += 5; why.append("posted this week")
+    boost = [k for k in s.get("boostKeywords", []) if re.search(rf"\b{re.escape(k.lower())}\b", text + " " + t)]
+    if boost:
+        pts += min(15, 5 * len(boost)); why.append("advantage: " + ", ".join(boost[:4]))
+    sig = [k for k in s.get("boostSignals", []) if re.search(rf"\b{re.escape(k.lower())}\b", text)]
+    if sig:
+        pts += 5; why.append("company signal: " + sig[0])
+    have = years_since(s.get("swStart"))
+    need = required_years(job["text"])
+    if have is not None and need is not None and need > have:
+        job["years_required"] = need
+        if need - have >= 3:
+            pts -= 40; why.append(f"requires {need}+ years (you have ~{have:g}): skipped unless you override")
+        else:
+            pts -= 15; why.append(f"requires {need}+ years (you have ~{have:g}): screeners may filter on it")
     gap = language_gap(job["text"], s.get("languages"))
     if gap:
         job["language_gap"] = gap
@@ -518,6 +532,32 @@ LANGS = {"german": r"german|deutsch", "french": r"french|fran[cç]ais", "dutch":
          "hebrew": r"hebrew", "russian": r"russian", "ukrainian": r"ukrainian", "turkish": r"turkish", "english": r"english"}
 _NEED = r"(?:fluent|fluency|native|mother tongue|business[- ]level|professional[- ]level|proficien\w*|excellent|strong|perfect|written and spoken|spoken and written|\bc1\b|\bc2\b|required|requirement|must|essential|mandatory|flie(?:ß|ss)end|verhandlungssicher)"
 _SOFT = re.compile(r"\b(?:plus|nice[- ]to[- ]have|bonus|advantage|advantageous|preferred|desirable|beneficial|helpful|ideally)\b", re.I)
+
+
+_YEARS = re.compile(r"\b(\d{1,2})\s*\+?\s*(?:\+|or more\s+)?(?:years?|yrs?)\b(?:[^.\n;]{0,60}?)\bexperience\b", re.I)
+
+
+def required_years(text: str):
+    """Highest hard 'N+ years ... experience' in the posting (sentences with 'nice to have' etc. are ignored)."""
+    need = None
+    for sent in re.split(r"(?<=[.!?\n;])\s+|\n", text or ""):
+        if _SOFT.search(sent):
+            continue
+        for m in _YEARS.finditer(sent):
+            n = int(m.group(1))
+            if 1 <= n <= 15:
+                need = max(need or 0, n)
+    return need
+
+
+def years_since(start, today=None):
+    """Whole years since 'YYYY-MM' (the person's first role in this field), or None."""
+    m = re.fullmatch(r"(\d{4})-(\d{2})", str(start or "").strip())
+    if not m:
+        return None
+    today = today or dt.date.today()
+    months = (today.year - int(m.group(1))) * 12 + today.month - int(m.group(2))
+    return max(0, months // 12)
 
 
 def language_gap(text: str, languages) -> list[str]:
