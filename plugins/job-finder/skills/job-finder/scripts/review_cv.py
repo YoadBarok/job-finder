@@ -53,7 +53,7 @@ CORPORATE = ["mission-critical", "high-stakes", "high-pressure", "executing", "s
              "drove development", "lifecycle management", "scalable data retrieval", "accelerate", "empowered",
              "best practices", "cross-functional synergy", "operational excellence", "end-to-end solutions",
              "value-add", "orchestrated", "championed", "revolutionized", "pioneered"]
-# A function or method name in prose: traceToMixpanel(payload), user.save()
+# A function or method name in prose: trackEvent(payload), user.save()
 CODE_ID = re.compile(r"\b[A-Za-z_]\w*(?:\.\w+)*\((?:[\w., ]*)\)")
 # A label made only of these words names a category, not the work ("Core Product Engineering").
 ABSTRACT = set("""api apis architecture architectural core cost cost-optimized data delivery design engineering feature
@@ -289,7 +289,7 @@ def review(cv, pdf_text=None, jd=None, keywords=None, facts=None, rules=None):
                   {m.group(0) for m in CODE_ID.finditer(prof)})
     if code:
         add("WARN", "wording", "code identifiers on the CV: " + ", ".join(code[:4]) + ". Say what it did for the "
-            "product or the team instead (\"any feature reports its success with one call\")")
+            "product or the team instead (\"any team logs an event with one call\")")
 
     # ---- the person's own style choices ----
     style = (rules or {}).get("style", {})

@@ -109,8 +109,8 @@ pay; group; freshness. Give the reasons. Deliver only jobs at or above their thr
   posting's hard years requirement ("nice to have" lines don't count) and, when it's above their years, adds a
   flag to the reasons and `years_required` to the job. It never lowers the score or drops the job: the list is
   usually short already. Show the flag, and in the CV and outreach note lead with scope and owned outcomes.
-- **Their unfair advantages.** `boostKeywords` (the areas where they are strongest, e.g. AI agents, MCP,
-  developer platform, identity/permissions) add 5 points each, at most 15, so keywords alone can't carry a weak
+- **Their unfair advantages.** `boostKeywords` (the areas where they are strongest, e.g. "payments" and
+  "developer platform" for an engineer, "design systems" for a designer, "test automation" for QA) add 5 points each, at most 15, so keywords alone can't carry a weak
   fit. `boostSignals` (e.g. "series a", "ai-native", "product-led") add 5 once.
 
 ## LinkedIn via Apify (optional, paid, no login)

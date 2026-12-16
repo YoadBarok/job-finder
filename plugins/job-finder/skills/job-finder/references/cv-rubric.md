@@ -45,7 +45,7 @@ Write in notes.md under `## CV review`: gate score, the seven scores, the total,
 
 ## What usually fixes a failing CV
 - **Lead with proof.** Profile = what they do + the 2 strongest shipped results with their numbers.
-- **Name the work in labels.** "Locked Connections, shipped", "Database calls -90%", not "Platform Architecture".
+- **Name the work in labels.** "Checkout rebuild, shipped", "Database calls -90%", not "Platform Architecture".
 - **Use the third-party evidence.** A manager's recommendation or performance review often holds the best
   stories. Save it as a fact file, turn what it praises into concrete bullets (talks given, people mentored,
   hard problems owned), and pass it to `--facts`. Quotes themselves usually fit a cover letter or an outreach

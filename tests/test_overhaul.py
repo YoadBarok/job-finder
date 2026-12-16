@@ -46,9 +46,9 @@ class YearsFlag(unittest.TestCase):
 
 class Boost(unittest.TestCase):
     def test_boost_is_capped(self):
-        s = {"boostKeywords": ["mcp", "ai agents", "developer experience", "permissions"]}
+        s = {"boostKeywords": ["payments", "design systems", "developer experience", "accessibility"]}
         plain, _ = pb.score(job("Build APIs."), s)
-        many, why = pb.score(job("MCP servers, AI agents, developer experience and permissions."), s)
+        many, why = pb.score(job("Payments, design systems, developer experience and accessibility."), s)
         self.assertEqual(many - plain, 15, why)
 
     def test_company_signal_once(self):
