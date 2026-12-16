@@ -512,11 +512,8 @@ def score(job, s) -> tuple[int, list[str]]:
     have = years_since(s.get("swStart"))
     need = required_years(job["text"])
     if have is not None and need is not None and need > have:
-        job["years_required"] = need
-        if need - have >= 3:
-            pts -= 40; why.append(f"requires {need}+ years (you have ~{have:g}): skipped unless you override")
-        else:
-            pts -= 15; why.append(f"requires {need}+ years (you have ~{have:g}): screeners may filter on it")
+        job["years_required"] = need  # a flag only: never lowers the score or drops the job
+        why.append(f"flag: asks for {need}+ years (you have ~{have:g}); lead with scope, expect a years screen")
     gap = language_gap(job["text"], s.get("languages"))
     if gap:
         job["language_gap"] = gap

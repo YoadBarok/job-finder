@@ -1,4 +1,4 @@
-"""1.10.0: years gate, advantage boost, code identifiers, no-label style, outreach note in the apply kit."""
+"""1.10.0: years flag, advantage boost, code identifiers, no-label style, outreach note in the apply kit."""
 import copy, datetime as dt, json, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
@@ -14,7 +14,7 @@ def job(text, title="Senior Software Engineer"):
     return {"title": title, "text": text, "age_days": 20, "eligibility": []}
 
 
-class YearsGate(unittest.TestCase):
+class YearsFlag(unittest.TestCase):
     def test_reads_hard_requirement_and_ignores_soft_lines(self):
         self.assertEqual(pb.required_years("You have 7+ years of professional software engineering experience."), 7)
         self.assertEqual(pb.required_years("5 or more years of experience with Node.js"), 5)
@@ -25,17 +25,18 @@ class YearsGate(unittest.TestCase):
         self.assertEqual(pb.years_since("2022-04", dt.date(2026, 12, 16)), 4)
         self.assertIsNone(pb.years_since(""))
 
-    def test_penalty_and_skip(self):
+    def test_flags_without_lowering_score(self):
         start = f"{dt.date.today().year - 4}-01"
         s = {"swStart": start, "titleInclude": ["software engineer"], "strongKeywords": ["apis"]}
         base, _ = pb.score(job("Build APIs."), s)
-        near, why = pb.score(job("Build APIs. 5+ years of experience required."), s)
-        far, why_far = pb.score(job("Build APIs. 8+ years of software experience."), s)
-        self.assertEqual(base - near, 15, why)
-        self.assertIn("screeners may filter", " ".join(why))
-        self.assertIn("skipped unless you override", " ".join(why_far))
-        fine, _ = pb.score(job("Build APIs. 3+ years of experience."), s)
-        self.assertEqual(fine, base)
+        j = job("Build APIs. 8+ years of software experience.")
+        far, why = pb.score(j, s)
+        self.assertEqual(far, base)
+        self.assertEqual(j["years_required"], 8)
+        self.assertIn("flag: asks for 8+ years", " ".join(why))
+        j2 = job("Build APIs. 3+ years of experience.")
+        pb.score(j2, s)
+        self.assertNotIn("years_required", j2)
 
     def test_no_gate_without_start_date(self):
         a, _ = pb.score(job("8+ years of experience."), {})
