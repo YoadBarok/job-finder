@@ -66,6 +66,30 @@ When you show or save a feed job, say where it came from ("via Jobicy", with `so
 the person's own search only: don't publish or forward the lists. A feed job's employer page is still the best
 source for the full posting; if it's on a board above, add it with add_boards.py so future polls read it directly.
 
+## Job sites to check by hand every round (not in poll_boards.py)
+These have no free public feed, so the script doesn't read them. Use them to find **leads** (title + company), then find
+the posting on the employer's own board, confirm it is live and dated there, and pass that URL to add_boards.py.
+Never score or tailor from the job site alone. Note "via <site>" as the source. How each one reads was checked on
+2026-12-22; if a site stops working this way, say so in the report instead of skipping it silently.
+- **REMOTEWX** `https://remotewx.com/` (remote, worldwide; tech and business roles). Web fetch gets no jobs from its
+  pages (they need JavaScript), but `https://remotewx.com/sitemap.xml` lists the job pages (95 when checked) as
+  `/remote-jobs/<company>-<title>` with a last-modified date. robots.txt allows all crawlers. Fetch the sitemap
+  once a round, take entries newer than the last round, and read company and title from the slug. The date is a
+  last-modified date, not proof of when the job was posted.
+- **Remotify Europe** `https://remotifyeurope.com/` (remote roles open to Europe/EMEA; skip it if the person can't work
+  there). Its terms forbid scraping and allow automated access only through documented interfaces, and it documents
+  none, so don't fetch its pages in a loop. Use web search: `site:remotifyeurope.com "<title>"` returns single
+  listings titled "<title> at <company>". Results include old listings.
+- **Remote Rocketship** `https://www.remoterocketship.com` (remote, worldwide, very large). Its terms forbid scraping and
+  automated browser sessions. Use web search: `site:remoterocketship.com "<title>" <country>`; the company is in the
+  result URL (`/company/<company>/jobs/...`). Results include old listings. It also documents an official MCP
+  server, `https://www.remoterocketship.com/api/openclaw/mcp/`: per its docs, a search without an account returns the first
+  10 matches without apply links, and full use needs a paid membership (not tried yet). Offer it only as a
+  connector the person adds themselves, and ask before anything paid.
+If web search has a domain filter, use it with the plain title words: that is what worked best here, while a `site:` query
+mixed in other sites (ignore those results). For Remotify Europe and Remote Rocketship the person
+can also browse the site and paste links.
+
 ## Growing the list on every run
 The list of company boards is what makes the search broad, so grow it every run:
 1. `poll_boards.py --discover` probes Ashby/Greenhouse/Lever for companies seen in the free feeds (at most 30 a run,
