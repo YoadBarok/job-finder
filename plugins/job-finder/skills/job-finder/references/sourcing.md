@@ -66,6 +66,28 @@ When you show or save a feed job, say where it came from ("via Jobicy", with `so
 the person's own search only: don't publish or forward the lists. A feed job's employer page is still the best
 source for the full posting; if it's on a board above, add it with add_boards.py so future polls read it directly.
 
+## freehire (free public API, every round)
+`https://freehire.me` is an open-source job search engine over company career boards plus other job sites. Checked on
+2026-12-22: search needs no key or account for personal, non-commercial use, and the site asks bots to use the API
+instead of its pages. Guide: `https://freehire.me/docs/api.md`. The shell must be allowed to reach `freehire.me`.
+- **Request**: `GET https://freehire.me/api/v1/agent/jobs/search` with `description_format=text` returns full
+  descriptions (`/jobs/search` only previews). Send a generic User-Agent with none of the person's details.
+  `limit` up to 100, page with `offset`; keep paged requests under 2 a second; guests get 300 a minute.
+- **Filters that worked**: `posted_within_days=14`, `sort=posted_at`, `skills=typescript,nodejs` (their words),
+  `q=title:"product engineer"`, `seniority=senior,staff`. Check `meta.ignored_params` and `meta.ignored_values`: a wrong
+  filter is ignored, not refused.
+- **Run these passes**, since location is patchy: (1) `work_mode=remote&countries=<home country code>`; (2)
+  `work_mode=remote&regions=eu,global` (their region); (3) `work_mode=remote&regions=none`; (4) `cities=<commute city>`;
+  (5) `work_mode=remote&countries=us` with `source_type=ats,company`, looking for "Global" or "anywhere" in the title,
+  location or text. Region and country filters widen each other, so don't combine them.
+- **Noise**: most results are staffing firms, one-country roles and copies of the same job. Drop those first, then read.
+- **Don't trust** its posting date or country list. Copies restart the date (one job looked 4 days old and was 2 months
+  old on the employer's page) and a hybrid one-city job was listed for 83 countries. Confirm every pick on the
+  employer's own board. `external_id` usually holds the board name and job id; don't fetch `apply_url` (`/api/v1/go/`),
+  which robots.txt disallows.
+- It also has a connector that needs the person's account. Use it only to search unless they ask for more: never
+  auto-apply, upload a CV or change their profile.
+
 ## Job sites to check by hand every round (not in poll_boards.py)
 These have no free public feed, so the script doesn't read them. Use them to find **leads** (title + company), then find
 the posting on the employer's own board, confirm it is live and dated there, and pass that URL to add_boards.py.

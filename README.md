@@ -7,7 +7,7 @@ anyone for you.
 
 - Finds jobs on companies' own career pages (free public job boards) and free job feeds (Arbeitnow, Jobicy,
   Remote OK, Himalayas, Remotive, always credited), plus links you paste
-- Looks for extra leads from REMOTEWX, Remotify Europe and Remote Rocketship, then confirms them with the employer
+- Looks for extra leads from freehire, REMOTEWX, Remotify Europe and Remote Rocketship, then confirms them with the employer
 - Checks each job: recent? not a repost? can you legally take it from where you live? pay above your floor?
 - Scores each match and explains the gaps honestly
 - Builds a one-page CV from **your** approved CV: reordered and reworded, never invented
