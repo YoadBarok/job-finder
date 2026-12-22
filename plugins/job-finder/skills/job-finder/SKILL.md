@@ -64,7 +64,7 @@ Cheapest and safest sources first. Details, eligibility groups and scoring: `ref
    Jobs from a feed carry `source` and `source_url`: always name the feed and give its link when you show the job
    and in its notes (the feeds ask for that credit). Workable jobs have no description in the feed: open the
    posting before scoring.
-4. Check the job sites that have no feed, every round: REMOTEWX, Remotify Europe and Remote Rocketship (how to read
+4. Search freehire's free public API (sourcing.md), then check the job sites that have no feed, every round: REMOTEWX, Remotify Europe and Remote Rocketship (how to read
    each: `references/sourcing.md` "Job sites to check by hand"). They give leads; confirm each on the employer's own
    board. Then web search for postings on other career pages and job boards in their field and region.
 5. Paid sources only if criteria.md allows it, within its budget, and with the person's yes for each run (or a
